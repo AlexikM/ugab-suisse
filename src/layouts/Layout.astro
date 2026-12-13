@@ -28,11 +28,11 @@ interface Props {
 const { title, description, lang = 'fr', section, schema = [] } = Astro.props;
 
 /**
- * A page asked for in Armenian is served in French until the Comité delivers
- * the translations, and says so out loud. `served` is what the page is really
- * written in, which is what `<html lang>` has to declare: a screen reader
- * pronounces the page by this attribute, and telling it "Armenian" over French
- * text makes the page unusable rather than merely untranslated.
+ * A page asked for in a language it is not fully written in is served in
+ * French, and says so out loud. `served` is what the page is really written
+ * in, which is what `<html lang>` has to declare: a screen reader pronounces
+ * the page by this attribute, and telling it "English" over French text makes
+ * the page unusable rather than merely untranslated.
  */
 const page = section
   ? resolveLanguage(lang, section)

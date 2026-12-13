@@ -16,7 +16,7 @@ const link = (path: string, target: Lang = requested) => withBase(localeRoute(pa
 /**
  * Where the language selector sends a visitor: the same page in the other
  * language. Every page of the site has an address in every language, the legal
- * ones included — the Armenian ones serve French and say so — so the selector
+ * ones included, so the selector
  * never has to send anybody home from the page they were reading.
  */
 const currentRoute = routeFromPath(Astro.url.pathname, withBase('/'));

@@ -22,10 +22,9 @@ faire, devant les autres.
 ## 1. Ce qui est livré
 
 - [ ] Le site est en ligne à l'adresse : ______
-- [ ] Les pages ont été parcourues ensemble, dans chaque langue — y compris
-      l'arménien s'il a été fourni. S'il ne l'a pas été, on constate ensemble
-      que les pages arméniennes affichent le français et le disent au visiteur
-- [ ] État des traductions arméniennes à la date de la remise : ______
+- [ ] Les pages ont été parcourues ensemble, en français et en anglais
+- [ ] Le Comité a pris acte que le site n'a pas de version arménienne
+      (décision du 13 décembre 2026) : ______
 - [ ] Un don de test a été effectué et vérifié jusqu'au compte bancaire
 - [ ] Une réservation de test a été effectuée et vérifiée jusqu'à l'e-billet
 - [ ] Le formulaire de contact a été envoyé et le message reçu

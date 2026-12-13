@@ -110,13 +110,6 @@ describe('the key figures', () => {
     ]);
   });
 
-  it('read in French on a page in a language the blocks are not written in', () => {
-    expect(siteTextsFrom({ keyFigures: figures }, 'hy').keyFigures[0]).toEqual({
-      value: '120',
-      label: 'ans',
-    });
-  });
-
   it('leave out a figure with no number or no caption in French', () => {
     const texts = siteTextsFrom(
       {

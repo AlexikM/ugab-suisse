@@ -31,7 +31,7 @@ test('a build nobody asked to index disallows every crawler', () => {
 });
 
 test('every page of it also asks not to be indexed', () => {
-  for (const route of ['/', '/evenements', '/don', '/contact', '/en/', '/hy/']) {
+  for (const route of ['/', '/evenements', '/don', '/contact', '/en/', '/en/don']) {
     assert.match(
       readBuiltPage(route),
       /name="robots" content="noindex/,

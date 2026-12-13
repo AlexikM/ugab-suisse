@@ -116,8 +116,8 @@ test('every field an editor can fill in exists in the content schema', () => {
  * nothing else on the site will say so.
  *
  * **« Tarifs » duplicates what the provider holds**, deliberately: the price
- * list has to be readable in Armenian, without JavaScript, and inside the
- * announcement itself, and an embedded widget provides none of the three. An
+ * list has to be readable without JavaScript and inside the announcement
+ * itself, and an embedded widget provides neither. An
  * accepted duplication has to be a named one, or the events officer changes a
  * price in one system and believes they have changed it in both.
  *
@@ -205,8 +205,8 @@ test('an uploaded photograph is written where the site looks for it', () => {
  * fails the build on the entry an editor has just saved — the failure the
  * configuration's LANGUES DU SITE comment exists to prevent, unchecked until now.
  *
- * The reverse is deliberately not asserted: Armenian is in the schema and not in
- * the select, because the Comité has not delivered it (#9).
+ * The reverse is not asserted: a language the schema accepts and the select
+ * does not offer costs an editor nothing.
  */
 test('the fiche language select offers no language the schema refuses', () => {
   const config = readConfig();

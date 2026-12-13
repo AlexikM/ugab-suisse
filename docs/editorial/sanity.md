@@ -43,7 +43,7 @@ optional in the collection's schema, and `siteTextsFrom()` in
 `src/lib/content.ts` prints the approved copy for whatever is missing: a blank
 fiche, a fiche never published, a figure with no caption, an amount in French
 only, an e-mail address that is not one. An English field left empty shows the
-French. A page in Armenian reads the French.
+French.
 
 Read from `src/content/`, none of this applies: the collection is empty and the
 site prints the approved copy throughout.

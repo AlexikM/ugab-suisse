@@ -307,12 +307,10 @@ collections:
         name: lang
         widget: select
         default: fr
-        # LANGUES DU SITE — the only list of them in this file. Armenian is not
-        # here because the committee has not delivered it (#9). Adding it is
-        # one line here, one biography field in the Bureau section below, and
-        # `hy` in `src/content.config.ts`; nothing else in this file mentions a
-        # language, and no field, hint or collection has to be duplicated per
-        # locale.
+        # LANGUES DU SITE — the only list of them in this file: French and
+        # English (docs/adr/0003-french-and-english-only.md). Nothing else in
+        # this file mentions a language, and no field, hint or collection has
+        # to be duplicated per locale.
         options:
           - { label: Français, value: fr }
           - { label: English, value: en }

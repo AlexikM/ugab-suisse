@@ -31,7 +31,7 @@ else is a commit by whoever maintains the site.
 of third parties the site is audited against: the compliance suite compares it
 to what the built site actually contacts and fails in both directions. The
 committee's facts are `null` on purpose, so an unsupplied address renders as
-*à fournir par le Comité* instead of an invention. The trilingual fallback keys
+*à fournir par le Comité* instead of an invention. The language fallback keys
 off which strings exist per language — a page serves French, and says so, until
 every string it needs exists in the language asked for. An editor emptying a
 field would put a page into fallback without knowing they had.

@@ -16,8 +16,8 @@ interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-// `served` is the language this page is really written in — French, until the
-// Comité delivers Armenian (#9). Everything below follows it, including the
+// `served` is the language this page is really written in — French, whenever
+// a string it needs is missing in English. Everything below follows it, including the
 // date format, so the page is never half one language and half another.
 const { served, t } = pageContext(lang, 'home');
 const link = (path: string) => withBase(localeRoute(path, lang));

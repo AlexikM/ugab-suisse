@@ -8,7 +8,7 @@ Read this, then your issue. Everything else is in the repo; do not re-derive it.
 
 ## The project
 
-A five-page trilingual (FR/EN/HY) site for the AGBU Swiss Committee in Geneva,
+A five-page site in French and English (Armenian was removed, ADR-0003) for the AGBU Swiss Committee in Geneva,
 with online donations and event ticketing. Small volunteer association, Swiss
 data-protection obligations, no maintenance budget.
 
@@ -72,7 +72,7 @@ two webmaster items that were code and unblocked. Both are done. So, precisely:
 **Done since the eighth PRD:** the pages read editorial content through the one
 boundary (#47); the publication flow exists as far as it can without staging,
 and the staging deploy shows drafts (#42); the legal pages are served in every
-language the site is read in, with the Armenian ones falling back and saying so;
+language the site is read in;
 the contact page says what becomes of a message before it is sent; the
 accessibility statement says what is actually done; and the vendored CMS carries
 its licence.

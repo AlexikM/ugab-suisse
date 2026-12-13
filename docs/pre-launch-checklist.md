@@ -146,7 +146,7 @@ correctly without it in the meantime.
 
 - [x] **Webmaster** — link the accessibility statement from the site footer: **done.** It is in the footer of every page, and a test fails if it leaves. It offers someone a way to complete a donation the site blocks them from making; a route only reachable through the privacy policy is not a route.
 - [x] **Webmaster** — publish the English legal pages: **done.** The three pages are served at `/en/…` from the English copy in `src/i18n/legal.ts`, the footer links them in the language being read, and the compliance sweeps run over all nine addresses rather than the three French ones. The two visitors the policy is written for — an EU donor exercising GDPR rights, an English-speaking supporter — read it in English.
-- [ ] **Committee** — supply the Armenian translations of the three legal pages, or decide explicitly that the legal pages stay FR/EN on a trilingual site. Either is defensible; silence is not. **In the meantime** `/hy/mentions-legales`, `/hy/confidentialite` and `/hy/accessibilite` exist, serve the French text and say so, exactly as every other Armenian route does — so the decision changes a translation, not a routing table.
+- [x] **Webmaster** — the legal pages exist in every language of the site. Settled on 2026-12-13 by removing the Armenian locale: the site is in French and English, and so are the three legal pages ([ADR-0003](adr/0003-french-and-english-only.md)). The Committee's confirmation of that decision is still to be recorded.
 - [x] **Webmaster** — wire the compliance suite into `npm run test` and the pull-request workflow: **done**, and it now also gates publication. `npm run test` chains the compliance suite, `ci.yml` runs it on every pull request, and `deploy.yml` calls that same workflow as a job every publish depends on. A commit that fails it cannot reach the published site. Until that last part landed, the privacy policy's claim that an automated check compares its list against the published site was true of the code and untrue of the pipeline — see [issue #33](https://github.com/AlexikM/ugab-suisse/issues/33) and [`deploy-pipeline.md`](deploy-pipeline.md).
 - [x] **Webmaster** — tell people what happens to a contact message *before* they send it: **done.** The sentence sits beside the address that sends it — where the message goes, who reads it, how long it is kept — with the policy linked in the language being read. A test compares the retention it states against the privacy policy of the same language, so the two cannot drift. When PRD 1 replaces the mailto with the Infomaniak form, the block moves under the submit control and the wording stands.
 
@@ -158,7 +158,7 @@ correctly without it in the meantime.
 
 ## B. Re-run after the payment and ticketing providers are configured
 
-- [ ] **Webmaster** — set each provider's return URL to the confirmation page for the language the visitor was reading: `returnRoutes` in `src/i18n/ui.ts` lists both, and each exists in all three locales.
+- [ ] **Webmaster** — set each provider's return URL to the confirmation page for the language the visitor was reading: `returnRoutes` in `src/i18n/ui.ts` lists both, and each exists in both languages.
 - [ ] **Webmaster** — decide what happens to the first-party amount picker on the donation page once the embed brings its own.
 - [ ] **Webmaster** — restore the receipt-by-email sentences to the confirmation copy, once a provider genuinely sends them, and update the test that currently forbids them.
 
@@ -180,7 +180,7 @@ written and not afterwards unless someone looks again.
 The walkthrough the brief describes. Run it together, on the real site, and keep
 the result.
 
-- [ ] **Committee + webmaster** — every page in all three languages, including the Armenian the committee supplies.
+- [ ] **Committee + webmaster** — every page in both languages, French and English.
 - [ ] **Treasurer** — a real test donation, carried through to the bank. Confirm the amount arrives, the confirmation email is right, and the wording matches what A1 concluded.
 - [ ] **Committee** — the ticketing test in full: [`comite/tester-la-billetterie.md`](comite/tester-la-billetterie.md). One booking per ticket type through to the e-ticket and refunded, one prepayment order carried to release, one console sale, and one booking against a deliberately exhausted capacity. It is written there rather than here because it is run before **every** major event, not once before launch — the configuration is per-event, so last year's gala proves nothing about this year's.
 - [ ] **Committee** — send the contact form and the sponsorship form; confirm both arrive in a mailbox someone reads.

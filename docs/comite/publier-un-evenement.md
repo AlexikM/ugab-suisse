@@ -169,9 +169,8 @@ réserver disparaît de la page. Décochez-la si des places se libèrent.
 **Les tarifs sont recopiés, et personne ne les recopie pour vous.** Le champ
 « Tarifs » est ce que le visiteur lit sur la page ; le prix qu'il paie est celui
 que vous avez saisi dans la billetterie. Les deux ne sont reliés par rien. C'est
-volontaire — la page doit rester lisible en arménien, sans JavaScript, et à
-l'intérieur de l'annonce elle-même, ce que le module de réservation ne sait pas
-faire — mais cela veut dire qu'un tarif corrigé d'un seul côté est faux de
+volontaire — la page doit rester lisible sans JavaScript et à l'intérieur de
+l'annonce elle-même, ce que le module de réservation ne sait pas faire — mais cela veut dire qu'un tarif corrigé d'un seul côté est faux de
 l'autre. Corrigez toujours les deux.
 
 **« Langue de la fiche »** — un événement en français et sa version anglaise sont
@@ -185,14 +184,12 @@ ni cet événement, ni les autres pages — tant que ce n'est pas corrigé. C'es
 volontaire : l'alternative était de publier une image cassée sur l'annonce d'un
 gala. Si cela vous arrive, écrivez au webmaster, c'est l'affaire de deux minutes.
 
-**L'arménien** — le site est trilingue, mais les pages arméniennes affichent le
-français tant que la traduction n'est pas fournie, en le disant clairement au
-visiteur. Ce n'est pas un défaut. Dès que les textes arméniens nous parviennent,
-les pages basculent d'elles-mêmes, une par une.
+**Les langues** — le site est en français et en anglais. Il n'a pas de version
+arménienne : c'est une décision du 13 décembre 2026, pas un oubli. Un nom ou un
+titre peut toujours être écrit en caractères arméniens dans une fiche.
 
 **Les billets et les dons** — le paiement se fait chez un prestataire externe,
-en français ou en anglais. Aucun prestataire suisse ne propose de paiement en
-arménien.
+en français, en allemand ou en anglais.
 
 ## Ce que vous ne pouvez pas faire depuis cette interface
 

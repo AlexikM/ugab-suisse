@@ -17,11 +17,12 @@
 /**
  * The languages the copy in this file is written in.
  *
- * Not the site's languages: the site is trilingual and these pages are not. The
- * Armenian translations are owed by the committee (#9), and until they arrive an
- * Armenian visitor is served the French legal pages and told so — the same
- * fallback every other page uses. `src/i18n/fallback.ts` reads this list to
- * decide that, which is why it is a list and not a type alias.
+ * Today the same two as the site's. Kept as its own list because the two are
+ * different promises: a language can have its interface written before the
+ * association has signed off legal text in it, and a legal page in such a
+ * language serves French and says so — the same fallback every other page
+ * uses. `src/i18n/fallback.ts` reads this list to decide that, which is why it
+ * is a list and not a type alias.
  */
 export const legalLanguages = ['fr', 'en'] as const;
 
@@ -629,7 +630,6 @@ const accessibilityFr: LegalPage = {
         "Les étapes de don et de réservation sont fournies par des prestataires extérieurs. Leur accessibilité est la leur, pas la nôtre, et nous ne pouvons pas la corriger. Si l'une d'elles vous bloque, la solution de repli ci-dessous s'applique.",
         "L'itinéraire vers un lieu d'événement vous emmène sur un site de cartographie extérieur, dont l'accessibilité n'est pas la nôtre. L'adresse complète est toujours écrite en toutes lettres sur la page : personne n'a besoin de la carte pour savoir où aller.",
         "Si nous mettons en ligne un document PDF — le dossier de sponsoring, par exemple —, il n'est pas balisé pour la lecture assistée. Demandez-nous-en le contenu et nous vous l'envoyons autrement.",
-        "La version arménienne du site n'est pas encore disponible.",
       ],
     },
     {
@@ -677,7 +677,6 @@ const accessibilityEn: LegalPage = {
         'The donation and booking steps are supplied by outside providers. Their accessibility is theirs, not ours, and we cannot fix it. If one of them blocks you, the fallback below applies.',
         'Directions to a venue take you to an outside mapping site, whose accessibility is not ours. The full address is always written out on the page: nobody needs the map to know where to go.',
         'If we publish a PDF — the sponsorship pack, for instance — it is not tagged for assistive reading. Ask us for what is in it and we will send it another way.',
-        'The Armenian version of the site is not available yet.',
       ],
     },
     {

@@ -288,8 +288,8 @@ export function paragraphs(text: string | undefined | null): string[] {
  * A letter, not a first character. Saying « never punctuation » while taking
  * whatever code point came first made that clause true only of spaces and
  * hyphens, which the split had already eaten: `(Jean) Dupont` gave `(D` and
- * `...` gave `.`. It is `\p{L}` rather than `[A-Za-z]` because the Bureau is
- * read in Armenian too, and `\w` would not match `Ա` any more than it matches
+ * `...` gave `.`. It is `\p{L}` rather than `[A-Za-z]` because a name may be
+ * written in Armenian script, and `\w` would not match `Ա` any more than it matches
  * `é`.
  *
  * A hyphen separates words the way a space does, so `Marie-Claire Aznavour`
@@ -324,8 +324,7 @@ export function biographyOf(bio: Localised<string> | undefined, lang: Lang): str
 
 /**
  * A line in the language of the page, otherwise in French, otherwise nothing.
- * The blocks are written in French and English only; a page in any other
- * language reads the French.
+ * English is optional everywhere in these blocks.
  */
 function lineIn(text: InBothLanguages | undefined, lang: Lang): string | null {
   const asked = lang === 'en' ? trimmed(text?.en) : null;

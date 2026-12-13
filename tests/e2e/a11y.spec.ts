@@ -28,7 +28,6 @@ const PAGES = [
   // under a law they may only be able to read about in English.
   { route: './en/confidentialite/', name: 'privacy policy in English' },
   { route: './en/', name: 'home in English' },
-  { route: './hy/', name: 'home falling back to French' },
 ];
 
 for (const { route, name } of PAGES) {

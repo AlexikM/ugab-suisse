@@ -70,7 +70,7 @@ const events = defineCollection({
   schema: z
     .object({
       title: z.string(),
-      lang: z.enum(['fr', 'en', 'hy']).default('fr'),
+      lang: z.enum(['fr', 'en']).default('fr'),
       date: z.coerce.date(),
       /**
        * The last moment of an event that runs for more than one day: a weekend
@@ -199,9 +199,6 @@ const bureau = defineCollection({
         .object({
           fr: z.string().optional(),
           en: z.string().optional(),
-          // Optional like the others: the Comité owes the Armenian translations
-          // (#9) and the bureau section publishes without them.
-          hy: z.string().optional(),
         })
         .optional(),
     })

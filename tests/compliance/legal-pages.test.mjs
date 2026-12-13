@@ -26,12 +26,12 @@ const site = await buildOutput();
  *
  * They used to be French-only, which left an EU donor exercising GDPR rights and
  * an English-speaking supporter reading a policy in a language they may not
- * have. Every sweep below now runs over all nine pages: the English copy can
+ * have. Every sweep below now runs over all six pages: the English copy can
  * carry a tax claim or an invented address just as easily as the French, and
  * until this list grew nothing would have caught it.
  */
 const LEGAL_PAGES = ['confidentialite', 'mentions-legales', 'accessibilite'];
-const LOCALES = ['', 'en/', 'hy/'];
+const LOCALES = ['', 'en/'];
 const legalRoute = (locale, page) => `/${locale}${page}/`;
 const LEGAL_ROUTES = LOCALES.flatMap((locale) =>
   LEGAL_PAGES.map((page) => legalRoute(locale, page)),
@@ -314,7 +314,7 @@ const legalLinksIn = (html) =>
       .matchAll(/href="([^"]*)"/g),
   ]
     .map(([, href]) =>
-      /(?:\/(en|hy))?\/(confidentialite|mentions-legales|accessibilite)\/?$/.exec(href),
+      /(?:\/(en))?\/(confidentialite|mentions-legales|accessibilite)\/?$/.exec(href),
     )
     .filter(Boolean)
     .map(([, locale, page]) => `${locale ? `${locale}/` : ''}${page}`);
@@ -361,24 +361,36 @@ test('an English-speaking visitor gets the legal pages in English', () => {
 });
 
 /**
- * The committee owes the Armenian translations (#9). Until they arrive the
- * Armenian address exists, serves the French text, and says so — the same
- * fallback every other page uses. The alternative, linking Armenian readers to a
- * French URL, is the one thing that would make the switcher lie.
+ * The site is in French and English (docs/adr/0003-french-and-english-only.md)
+ * and the legal text exists in both, so no legal page falls back and none may
+ * say it does. What a legal page does in a language its text is not written in
+ * is held by tests/content/language-fallback.test.ts, which can take the
+ * English away; a build cannot.
  */
-test('an Armenian visitor is served the French legal text and told so', () => {
-  for (const page of LEGAL_PAGES) {
-    const html = legalPage(legalRoute('hy/', page)).html;
-    assert.match(
-      html,
-      /<html lang="fr"/,
-      `${legalRoute('hy/', page)} claims to be Armenian while serving French text`,
-    );
-    assert.match(
-      html,
-      /data-language-fallback="hy"/,
-      `${legalRoute('hy/', page)} falls back to French without telling the visitor`,
-    );
+test('no legal page is served in a language other than the one asked for', () => {
+  for (const locale of LOCALES) {
+    for (const page of LEGAL_PAGES) {
+      const html = legalPage(legalRoute(locale, page)).html;
+      const asked = locale === '' ? 'fr' : locale.replace('/', '');
+      assert.match(
+        html,
+        new RegExp(`<html lang="${asked}"`),
+        `${legalRoute(locale, page)} is not written in the language of its address`,
+      );
+      assert.doesNotMatch(
+        html,
+        /data-language-fallback=/,
+        `${legalRoute(locale, page)} announces a fallback it has no reason for`,
+      );
+    }
+  }
+});
+
+test('no Armenian address is built, and no page links to one', () => {
+  for (const { route, html } of site.pages) {
+    assert.doesNotMatch(route, /^\/hy(\/|$)/, `${route} was built`);
+    assert.doesNotMatch(html, /href="[^"]*\/hy\//, `${route} links to an Armenian address`);
+    assert.doesNotMatch(html, /hreflang="hy"/, `${route} announces an Armenian version`);
   }
 });
 

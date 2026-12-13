@@ -56,7 +56,7 @@ Comité supplies rather than among the last.
 | Official contact details — postal box, telephone, e-mail | `contactEmail` in `src/i18n/ui.ts` is the prototype's `contact@ugab.ch`; the Contact page says the rest is pending | ⬜ awaited |
 | Social media accounts | The footer links to none rather than guessing | ⬜ awaited |
 | Sponsorship tiers — confirmed amounts and counterparts | The Don page shows them marked "montants indicatifs, à valider" | ⬜ awaited |
-| Armenian translations | The locale is built and every route exists; `armenian` in `src/i18n/ui.ts` is empty, so every page serves French and says so. Paste a page's keys in and that page becomes Armenian on its own (PRD 3, #3). The three legal pages take their words from `src/i18n/legal.ts`, which is FR/EN — see checklist A7 | ⬜ awaited |
+| Armenian translations | No longer awaited: the Armenian locale was removed on 2026-12-13 and the site is in French and English ([ADR-0003](../adr/0003-french-and-english-only.md)) | ✖ withdrawn |
 | Real events | `src/content/events/` is empty; the Événements page says so | ⬜ awaited |
 | Coordonnées bancaires — IBAN de l'association et banque | `bankAccount` in `src/i18n/ui.ts` is `null`; the QR-bill on the Don page renders « IBAN à fournir par le Comité » | ⬜ awaited |
 

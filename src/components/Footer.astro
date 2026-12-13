@@ -84,9 +84,8 @@ const languageLinks = (Object.keys(languages) as Lang[]).map((code) => ({
     <div class="mx-auto flex max-w-page flex-col items-center justify-between gap-3 px-6 py-6 text-xs text-paper-deep md:flex-row">
       <p>© {year} {t('footer.copyright')}</p>
       <!--
-        Linked in the language being read. The Armenian addresses exist and serve
-        the French text with the notice every other page uses, which is a better
-        answer than a link that changes language under the visitor.
+        Linked in the language being read: a link that changes language under
+        the visitor is worse than either language.
       -->
       <div class="flex flex-wrap items-center gap-6">
         <a href={link(legalRoutes.legal)} class="hover:text-white">{t('footer.legal')}</a>

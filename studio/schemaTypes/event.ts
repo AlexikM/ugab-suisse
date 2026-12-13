@@ -180,8 +180,7 @@ export const event = {
       title: 'Langue de la fiche',
       type: 'string',
       initialValue: 'fr',
-      // LANGUES DU SITE — Armenian joins this list, and the Bureau's
-      // biographies, when the Comité has delivered it (#9).
+      // LANGUES DU SITE — French and English, as in `src/i18n/ui.ts`.
       options: {
         list: [
           { title: 'Français', value: 'fr' },
