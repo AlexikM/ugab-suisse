@@ -34,10 +34,11 @@
    * ugabfrance.org. It turns `blue` on hover, as that site's menu does. */
   --color-royal: #203a8e; /* 10.21:1 with white on it */
 
-  /* Light blue — the secondary button, « Nous rejoindre » on ugabfrance.org,
-   * with white on it as there. That is 2.56:1, below AA's 4.5:1. */
-  --color-sky: #80a9af; /* 2.56:1 with white on it */
-  --color-sky-deep: #6a959c; /* hover; 3.29:1 with white */
+  /* Light blue — the secondary button, « Nous rejoindre » on ugabfrance.org.
+   * That site sets white on it, which is 2.56:1, below AA's 4.5:1; here the
+   * text is navy-deep, which passes on both the ground and its hover. */
+  --color-sky: #80a9af; /* text on it: navy-deep, never white */
+  --color-sky-deep: #6a959c; /* hover */
 
   /* Blue — the accent where the colour is the text: hovered links, the current
    * page, the focus ring. The blue agbu.org sets its own headings in. */
