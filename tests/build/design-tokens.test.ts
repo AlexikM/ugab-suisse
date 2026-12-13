@@ -44,7 +44,7 @@ describe('findTokenViolations', () => {
 
   it('leaves this project’s own tokens alone', () => {
     // Ours carry no digits: that is what tells them apart from Tailwind's.
-    const ours = '<a class="bg-red text-gold-light border-line-strong py-section text-display-lg">';
+    const ours = '<a class="bg-sky text-gold-light border-line-strong py-section text-display-lg">';
 
     expect(findTokenViolations(file(ours))).toEqual([]);
   });

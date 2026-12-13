@@ -55,7 +55,7 @@ const link = (path: string) => withBase(localeRoute(path, lang));
           <dd class="text-lg">
             <a
               href={`mailto:${contactEmail}`}
-              class="border-b border-line-strong pb-0.5 text-ink transition hover:border-red hover:text-red"
+              class="border-b border-line-strong pb-0.5 text-ink transition hover:border-blue hover:text-blue"
             >
               {contactEmail}
             </a>
@@ -94,7 +94,7 @@ const link = (path: string) => withBase(localeRoute(path, lang));
         <p class="text-lg leading-relaxed text-ink-soft">{t('contact.form_pending')}</p>
         <a
           href={`mailto:${contactEmail}`}
-          class="eyebrow mt-6 inline-flex items-center bg-red px-8 py-4 text-white transition hover:bg-red-deep"
+          class="eyebrow mt-6 inline-flex items-center bg-royal px-8 py-4 text-white transition hover:bg-blue"
         >
           {contactEmail}
         </a>
@@ -118,7 +118,7 @@ const link = (path: string) => withBase(localeRoute(path, lang));
           {' '}
           <a
             href={link(legalRoutes.privacy)}
-            class="text-navy underline underline-offset-4 hover:text-red"
+            class="text-navy underline underline-offset-4 hover:text-blue"
           >
             {t('footer.privacy')}
           </a>

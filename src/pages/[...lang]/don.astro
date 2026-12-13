@@ -93,13 +93,13 @@ const link = (path: string) => withBase(localeRoute(path, lang));
           <div class="flex flex-wrap items-center gap-4">
             <a
               href="#virement"
-              class="eyebrow inline-flex items-center bg-red px-8 py-4 text-white transition hover:bg-red-deep"
+              class="eyebrow inline-flex items-center bg-royal px-8 py-4 text-white transition hover:bg-blue"
             >
               {t('donate.transfer_cta')} →
             </a>
             <a
               href={link(routes.contact)}
-              class="eyebrow inline-flex items-center border-b border-navy pb-1 text-navy hover:text-red"
+              class="eyebrow inline-flex items-center border-b border-navy pb-1 text-navy hover:text-blue"
             >
               {t('nav.contact')} →
             </a>
@@ -182,7 +182,7 @@ const link = (path: string) => withBase(localeRoute(path, lang));
         </tbody>
       </table>
 
-      <a href={link(routes.contact)} class="eyebrow mt-12 inline-flex items-center bg-red px-8 py-4 text-white transition hover:bg-red-deep">
+      <a href={link(routes.contact)} class="eyebrow mt-12 inline-flex items-center bg-royal px-8 py-4 text-white transition hover:bg-blue">
         {t('sponsor.cta')} →
       </a>
     </div>

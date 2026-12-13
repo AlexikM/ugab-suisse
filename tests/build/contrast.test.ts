@@ -51,8 +51,10 @@ describe('the palette is complete enough to assert against', () => {
       'ink-muted',
       'navy',
       'navy-deep',
-      'red',
-      'red-deep',
+      'royal',
+      'sky',
+      'sky-deep',
+      'blue',
       'gold',
       'gold-light',
       'line-strong',
@@ -76,7 +78,7 @@ describe('text on the light grounds', () => {
     expect(ratio('ink-muted', 'paper-deep')).toBeGreaterThanOrEqual(AA_TEXT);
   });
 
-  it.each(['navy', 'navy-deep', 'red', 'red-deep', 'gold'])('%s is AA on paper', (colour) => {
+  it.each(['navy', 'navy-deep', 'royal', 'blue', 'gold'])('%s is AA on paper', (colour) => {
     expect(ratio(colour, 'paper')).toBeGreaterThanOrEqual(AA_TEXT);
   });
 
@@ -101,6 +103,17 @@ describe('text on the dark grounds', () => {
   );
 });
 
+describe('text on the buttons', () => {
+  it.each(['royal', 'blue'])('white is AA on %s', (ground) => {
+    expect(ratio('white', ground)).toBeGreaterThanOrEqual(AA_TEXT);
+  });
+
+  it.each(['sky', 'sky-deep'])('navy-deep is AA on %s, and white is not', (ground) => {
+    expect(ratio('navy-deep', ground)).toBeGreaterThanOrEqual(AA_TEXT);
+    expect(ratio('white', ground)).toBeLessThan(AA_TEXT);
+  });
+});
+
 describe('the boundary of an interactive control', () => {
   it('meets 3:1 on the grounds controls are drawn on', () => {
     // <DonationChoice>, <SwissQrBill>, <ProviderSlot>: border-line-strong over
@@ -120,7 +133,7 @@ describe('the ratios written into the stylesheet', () => {
    * paper-deep. It was caught by hand.
    *
    * Pinning each number to its pair would mean parsing prose that reads
-   * "13.65:1 on paper", "17.17:1 with white", "6.89:1 with white on it" — a
+   * "13.65:1 on paper", "17.17:1 with white", "10.21:1 with white on it" — a
    * parser fragile enough to fail on a rewording, which is the failure mode that
    * gets a check deleted. The assertions above pin the pairs that matter; this
    * one catches a number that is no ratio at all.

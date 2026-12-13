@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const REPO = fileURLToPath(new URL('../..', import.meta.url));
 
-/** Tailwind's default palette. Ours carry no digits: `bg-red`, `text-gold`. */
+/** Tailwind's default palette. Ours carry no digits: `bg-sky`, `text-gold`. */
 const TAILWIND_PALETTE =
   /\b(?:bg|text|border|from|to|via|ring|fill|stroke|decoration|outline|shadow|accent|caret|divide|placeholder)-(?:slate|gray|grey|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/g;
 
