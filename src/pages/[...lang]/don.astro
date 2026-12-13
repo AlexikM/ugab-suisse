@@ -7,16 +7,10 @@ import MessageForm from '../../components/MessageForm.astro';
 import ProviderSlot from '../../components/ProviderSlot.astro';
 import SwissQrBill from '../../components/SwissQrBill.astro';
 import { pageContext } from '../../i18n/fallback';
-import {
-  bankAccount,
-  inLang,
-  languagePaths,
-  localeRoute,
-  routes,
-  sponsorshipTiers,
-} from '../../i18n/ui';
+import { bankAccount, languagePaths, localeRoute, routes } from '../../i18n/ui';
 import { type Lang, withBase } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
+import { editorial } from '../../lib/content';
 import { formsPreviewed } from '../../lib/preview';
 
 export const getStaticPaths = languagePaths;
@@ -27,6 +21,8 @@ interface Props {
 const { lang } = Astro.props;
 const { served, t } = pageContext(lang, 'donate');
 const link = (path: string) => withBase(localeRoute(path, lang));
+// The approved table, with the amounts the Comité has since set, if any.
+const { sponsorshipTiers } = await editorial.siteTexts(served);
 ---
 
 <Layout lang={lang} section="donate" title={t('nav.donate_page')} description={t('donate.lead')}>
@@ -172,7 +168,7 @@ const link = (path: string) => withBase(localeRoute(path, lang));
           </tr>
         </thead>
         <tbody>
-          {inLang(sponsorshipTiers, served).map((tier) => (
+          {sponsorshipTiers.map((tier) => (
             <tr class="border-b border-white/10 align-top">
               <th scope="row" class="py-5 pr-6 text-lg font-display font-medium whitespace-nowrap">{tier.name}</th>
               <td class="py-5 pr-6 whitespace-nowrap text-paper">{tier.amount}</td>

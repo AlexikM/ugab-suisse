@@ -8,6 +8,12 @@ It is written so that the answer is a decision rather than an omission. The
 committee will ask — *why can I change an event but not the sentence above it?*
 — and "nobody got to it" is a worse answer than either of the real ones.
 
+> **2026-12-13 — tried on the Sanity trial branch.** The three blocks this note
+> ranks (contact details, key figures, sponsorship amounts) are editable in the
+> Sanity Studio, in French and English, with the fallback described below. The
+> Sveltia back-office is unchanged and still edits none of it. See
+> [`sanity.md`](sanity.md) § « Textes du site ».
+
 ## Where the copy lives now
 
 | | |

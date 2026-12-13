@@ -4,11 +4,22 @@ import { fileURLToPath } from 'node:url';
 import { glob } from 'astro/loaders';
 
 import { bureauRoles } from './i18n/ui';
+import { sanityLoader } from './lib/sanity';
 
 // Where the editable content lives. Tests point this at a fixture directory so
 // they can build a site containing a deliberately broken or deliberately
 // incomplete entry without writing into src/content. Nothing else sets it.
 const contentDir = process.env.UGAB_CONTENT_DIR ?? './src/content';
+
+/**
+ * Where the Comité edits. Unset, the content is the Markdown files in git that
+ * the back-office at `/admin/` writes — the arrangement ADR-0001 describes.
+ * Set to `sanity`, the collections are read from Sanity instead, where an
+ * editor signs in with an email address (issue 103). Nothing below this line
+ * differs between the two: same schema, same refusals, same pages. See
+ * `docs/editorial/sanity.md`.
+ */
+const fromSanity = process.env.UGAB_EDITORIAL_SOURCE === 'sanity';
 
 /**
  * Where an uploaded photograph actually lives. `media_folder: public/uploads`
@@ -53,7 +64,9 @@ const missingPhotograph = (reference: string): string =>
   'absente publie une image cassée.';
 
 const events = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: `${contentDir}/events` }),
+  loader: fromSanity
+    ? sanityLoader('event')
+    : glob({ pattern: '**/*.md', base: `${contentDir}/events` }),
   schema: z
     .object({
       title: z.string(),
@@ -174,7 +187,9 @@ const events = defineCollection({
  * and biographies (#9) and the section publishes without them.
  */
 const bureau = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: `${contentDir}/bureau` }),
+  loader: fromSanity
+    ? sanityLoader('officer')
+    : glob({ pattern: '**/*.md', base: `${contentDir}/bureau` }),
   schema: z
     .object({
       role: z.enum(bureauRoles),
@@ -205,4 +220,45 @@ const bureau = defineCollection({
     }),
 });
 
-export const collections = { events, bureau };
+/** A line of text the Comité writes in French and, if it wishes, in English. */
+const inBothLanguages = z.object({ fr: z.string().optional(), en: z.string().optional() });
+
+/**
+ * Textes du site — the three blocks of the site's own copy an editor can
+ * change: the contact details, the key figures, the sponsorship amounts. See
+ * `docs/editorial/editable-text-blocks.md` for why these and no others.
+ *
+ * **Everything is optional, at every depth, on purpose.** Nothing an editor can
+ * leave empty, or half typed, may stop the site from building: the approved
+ * copy in `src/i18n/` is printed wherever a field is missing, and that decision
+ * is `siteTexts()` in `src/lib/content.ts`, not this schema.
+ *
+ * Only a hosted editor fills it. Read from `src/content/`, the collection has
+ * no entry and the site prints the approved copy throughout, exactly as before.
+ */
+const textes = defineCollection({
+  loader: fromSanity ? sanityLoader('siteTexts') : async () => [],
+  schema: z.object({
+    contact: z
+      .object({
+        postalAddress: z.string().optional(),
+        email: z.string().optional(),
+        phone: z.string().optional(),
+        registrationNumber: z.string().optional(),
+      })
+      .optional(),
+    keyFigures: z
+      .array(z.object({ value: inBothLanguages.optional(), label: inBothLanguages.optional() }))
+      .optional(),
+    sponsorshipAmounts: z
+      .object({
+        bronze: inBothLanguages.optional(),
+        silver: inBothLanguages.optional(),
+        gold: inBothLanguages.optional(),
+        platinum: inBothLanguages.optional(),
+      })
+      .optional(),
+  }),
+});
+
+export const collections = { events, bureau, textes };

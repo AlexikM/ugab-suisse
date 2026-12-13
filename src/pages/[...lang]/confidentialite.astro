@@ -15,6 +15,7 @@ import {
 import { languagePaths, legalRoutes, localeRoute } from '../../i18n/ui';
 import { type Lang, withBase } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
+import { editorial } from '../../lib/content';
 
 export const getStaticPaths = languagePaths;
 
@@ -28,6 +29,8 @@ const { lang: requested } = Astro.props;
 // `legal` section in src/i18n/fallback.ts.
 const { served } = pageContext(requested, 'legal');
 const lang = legalLang(served);
+// The coordinates the Comité has supplied; `null` is still « à fournir ».
+const { contact } = await editorial.siteTexts(served);
 const link = (path: string) => withBase(localeRoute(path, requested));
 
 const page = legalPages[lang].privacy;
@@ -182,14 +185,14 @@ const showPreLaunch = hasPlannedProcessors() || preLaunchExceptions.length > 0;
           <address class="not-italic text-base leading-relaxed text-ink-soft space-y-1">
             <div>{committee.legalName}</div>
             <div>
-              {committee.postalAddress ?? (
+              {contact.postalAddress ?? (
                 <span class="bg-paper-deep px-2 py-0.5 text-sm">{chrome.labelPostal} — {pendingLabel[lang]}</span>
               )}
             </div>
             <div>{committee.city}</div>
             <div>
-              {committee.email ? (
-                <a href={`mailto:${committee.email}`} class="text-navy underline">{committee.email}</a>
+              {contact.email ? (
+                <a href={`mailto:${contact.email}`} class="text-navy underline">{contact.email}</a>
               ) : (
                 <span class="bg-paper-deep px-2 py-0.5 text-sm">{chrome.labelEmail} — {pendingLabel[lang]}</span>
               )}
