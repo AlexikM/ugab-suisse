@@ -139,8 +139,10 @@ These are the gap between a trial and a decision. None is hidden by a passing te
 - **Publishing does not rebuild the site.** Pressing « Publier » changes Sanity
   and nothing else until the next build. The missing piece is a Sanity webhook
   that starts `publish.yml`.
-- **No workflow sets the variables.** `preview.yml` and `publish.yml` still
-  build from `src/content/`.
+- **`preview.yml` does not set the variables**, so the GitHub Pages preview
+  still builds from `src/content/`. `publish.yml` does: it reads the repository
+  variables `UGAB_EDITORIAL_SOURCE` and `SANITY_PROJECT_ID` and the secret
+  `SANITY_READ_TOKEN`, and builds from `src/content/` while the first is empty.
 - **The approved copy can now be departed from.** `docs/content/site-copy.md`
   is the text the Comité signed off, and the key figures and sponsorship amounts
   in it can be overwritten from the Studio without that file changing. If the

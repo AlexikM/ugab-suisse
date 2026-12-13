@@ -54,6 +54,8 @@ on:
         required: false
       basic_auth:
         required: false
+      sanity_read_token:
+        required: false
 
 permissions:
   contents: read
@@ -162,6 +164,13 @@ jobs:
           # Comité reads the announcement on the real page, at its real address,
           # before anyone else can. Production gets `false`.
           UGAB_SHOW_DRAFTS: ${{ inputs.show_drafts }}
+          # Where the Comité's content is read from. Empty means src/content/;
+          # `sanity` means the Studio, and then the project id is required. The
+          # read token is only needed where drafts are built, which is staging.
+          # See docs/editorial/sanity.md.
+          UGAB_EDITORIAL_SOURCE: ${{ vars.UGAB_EDITORIAL_SOURCE }}
+          SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_READ_TOKEN: ${{ secrets.sanity_read_token }}
         run: npm run build
 
       - name: Refuse to publish a site built for a subdirectory
@@ -212,6 +221,23 @@ jobs:
           # today, so nothing is overwritten; if one appears, production keeps
           # whatever the build produces and only staging is forced shut.
           printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+
+      # The password travels with the release, so a swap can never leave
+      # staging open for the length of a deploy. The file of accounts is not in
+      # the release: it sits beside the live directory on the server, where the
+      # web server does not serve it, and is written there once by hand.
+      - name: Shut staging behind a password
+        if: ${{ !inputs.indexable }}
+        env:
+          DEPLOY_PATH: ${{ secrets.deploy_path }}
+        run: |
+          set -euo pipefail
+          {
+            echo 'AuthType Basic'
+            echo 'AuthName "UGAB Suisse - preproduction"'
+            echo "AuthUserFile ${DEPLOY_PATH%/}.htpasswd"
+            echo 'Require valid-user'
+          } > dist/.htaccess
 
       - name: Install the deploy key
         env:

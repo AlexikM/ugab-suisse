@@ -78,10 +78,14 @@ Two things that flag cannot do on its own:
    publish writes a disallow-everything `robots.txt` into the output it
    transfers, from the same flag. Production is left alone, so a real
    `public/robots.txt` can appear later without a collision.
-2. **Basic authentication is configured at Infomaniak**, not here. The pipeline
-   cannot switch it on — but it refuses to take it on trust: the staging smoke
-   check makes an unauthenticated request first and **fails unless it is
-   refused with a 401**.
+2. **Basic authentication travels with the release.** A staging publish
+   writes an `.htaccess` into the output it transfers, asking for a password
+   and naming the file of accounts: `<deploy path>.htpasswd`, beside the live
+   directory, where the web server does not serve it. That file is written on
+   the server once, by hand, and holds the same account as
+   `STAGING_BASIC_AUTH`. The pipeline still refuses to take any of it on
+   trust: the staging smoke check makes an unauthenticated request first and
+   **fails unless it is refused with a 401**.
 
 ## Atomicity
 
