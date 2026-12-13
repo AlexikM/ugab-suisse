@@ -62,10 +62,10 @@ const dateFmt = new Intl.DateTimeFormat(formatLocale[served], {
           {t('home.hero_lead')}
         </p>
         <div class="flex flex-wrap items-stretch gap-0">
-          <a href={link(routes.donate)} class="eyebrow inline-flex items-center bg-red px-8 py-4 text-white transition hover:bg-red-deep">
+          <a href={link(routes.donate)} class="eyebrow inline-flex items-center bg-royal px-8 py-4 text-white transition hover:bg-blue">
             {t('home.cta_donate')}
           </a>
-          <a href={link(routes.events)} class="eyebrow inline-flex items-center border border-white px-8 py-4 text-white transition hover:bg-white/15">
+          <a href={link(routes.events)} class="eyebrow inline-flex items-center bg-sky px-8 py-4 text-white transition hover:bg-sky-deep">
             {t('home.cta_events')}
           </a>
         </div>
@@ -95,7 +95,7 @@ const dateFmt = new Intl.DateTimeFormat(formatLocale[served], {
       <p class="text-lead text-ink">
         {t('home.mission_body')}
       </p>
-      <a href={link(routes.about)} class="eyebrow mt-10 inline-flex items-center border-b border-navy pb-1 text-navy transition hover:text-red">
+      <a href={link(routes.about)} class="eyebrow mt-10 inline-flex items-center border-b border-navy pb-1 text-navy transition hover:text-blue">
         {t('nav.about')} →
       </a>
     </div>
@@ -107,7 +107,7 @@ const dateFmt = new Intl.DateTimeFormat(formatLocale[served], {
       <div class="mx-auto max-w-page px-6">
         <div class="flex items-end justify-between mb-12">
           <h2 class="text-display-md text-ink">{t('home.events_title')}</h2>
-          <a href={link(routes.events)} class="hidden md:inline text-sm text-ink-soft hover:text-red underline underline-offset-4">
+          <a href={link(routes.events)} class="hidden md:inline text-sm text-ink-soft hover:text-blue underline underline-offset-4">
             {t('home.events_all')} →
           </a>
         </div>
@@ -119,7 +119,7 @@ const dateFmt = new Intl.DateTimeFormat(formatLocale[served], {
               <div class="eyebrow mb-2 text-navy">
                 {dateFmt.format(event.start)}
               </div>
-              <h3 class="text-xl mb-2 text-ink group-hover:text-red transition">
+              <h3 class="text-xl mb-2 text-ink group-hover:text-blue transition">
                 {event.title}
               </h3>
               <p class="text-sm text-ink-soft mb-3">{event.location}</p>

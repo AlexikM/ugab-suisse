@@ -218,7 +218,7 @@ const directionsUrl = `https://www.openstreetmap.org/search?query=${encodeURICom
                 {' '}
                 <a
                   href={link(routes.contact)}
-                  class="text-navy underline underline-offset-4 hover:text-red"
+                  class="text-navy underline underline-offset-4 hover:text-blue"
                 >
                   {t('event.ask')}
                 </a>
@@ -271,7 +271,7 @@ const directionsUrl = `https://www.openstreetmap.org/search?query=${encodeURICom
             href={directionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="mt-4 inline-flex items-center gap-2 text-sm text-navy underline underline-offset-4 hover:text-red"
+            class="mt-4 inline-flex items-center gap-2 text-sm text-navy underline underline-offset-4 hover:text-blue"
           >
             {t('event.directions')}
             <span aria-hidden="true">↗</span>
@@ -283,7 +283,7 @@ const directionsUrl = `https://www.openstreetmap.org/search?query=${encodeURICom
   </section>
 
   <div class="mx-auto max-w-page px-6 py-12">
-    <a href={link(routes.events)} class="eyebrow inline-flex items-center border-b border-navy pb-1 text-navy hover:text-red">
+    <a href={link(routes.events)} class="eyebrow inline-flex items-center border-b border-navy pb-1 text-navy hover:text-blue">
       ← {t('event.all')}
     </a>
   </div>
