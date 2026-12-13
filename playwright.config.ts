@@ -7,6 +7,13 @@ import { configuredBase } from './tests/build/base-path.js';
 //
 // The site is served by `astro preview`, so a build must have happened first.
 // `npm run check` runs the build before these tests for that reason.
+//
+// Run them through `npm run test:e2e`, which sets PLAYWRIGHT_FORCE_ASYNC_LOADER.
+// On Node 22.20 and later, Playwright's default loader fails before any test
+// runs (ERR_INVALID_RETURN_PROPERTY_VALUE from its load hook) because this
+// file imports the Astro config, which pulls in CommonJS packages. Seen with
+// Playwright 1.62.1 and 1.66.0; drop the variable once a bare
+// `npx playwright test --list` works without it.
 
 const PORT = 4321;
 
