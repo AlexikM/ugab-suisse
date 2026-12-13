@@ -202,7 +202,7 @@ l'argumentaire complet est sur la page Don.*
 - **EN** Each year, the Swiss Committee's galas, concerts and evenings bring together this same audience in the city's most prestigious venues. By becoming a partner, your company does more than associate its image with a noble cause and a century-old institution: it gains direct access to a rare network, and lasting visibility built on 120 years of international credibility.
 
 ### Packages de partenariat
-*Montants indicatifs — **à valider par le Comité avant publication**.*
+*Jusqu'au 2026-12-14, la page portait ici la mention « Montants indicatifs — à valider par le Comité avant publication ». Le webmaster l'a retirée ce jour-là ; la confirmation écrite du Comité n'est pas consignée.*
 
 | Package | Apport | Contreparties |
 | --- | --- | --- |

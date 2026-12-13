@@ -590,7 +590,6 @@ export const ui = {
     'sponsor.package_column': 'Package',
     'sponsor.amount_column': 'Apport',
     'sponsor.benefits_column': 'Contreparties',
-    'sponsor.packages_note': 'Montants indicatifs — à valider par le Comité avant publication.',
     'sponsor.cta': 'Discuter d’un partenariat',
 
     // --- Contact ---
@@ -833,8 +832,6 @@ export const ui = {
     'sponsor.package_column': 'Package',
     'sponsor.amount_column': 'Contribution',
     'sponsor.benefits_column': 'What it includes',
-    'sponsor.packages_note':
-      'Indicative amounts — to be confirmed by the Committee before publication.',
     'sponsor.cta': 'Discuss a partnership',
 
     // --- Contact ---
