@@ -56,6 +56,9 @@ function trackedFiles() {
     // paths were accurate then and name a tree that has deliberately changed.
     if (file === 'docs/gap-analysis-prototype-vs-brief.md') return false;
     if (/^public\/admin\/sveltia-cms-[\d.]+\.js$/.test(file)) return false;
+    // Written by npm, not by us: a lockfile names files inside the packages it
+    // pins (the script behind somebody's `bin`), which are not in this tree.
+    if (/(^|\/)package-lock\.json$/.test(file)) return false;
     if (/\.(png|jpe?g|webp|avif|gif|svg|ico|woff2?|pdf|zip|txt)$/i.test(file)) return false;
     // Symlinked skill directories are tracked as links, not as text.
     return lstatSync(path.join(repoRoot, file)).isFile();
