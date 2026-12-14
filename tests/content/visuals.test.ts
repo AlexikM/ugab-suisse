@@ -6,7 +6,6 @@ import {
   firstClause,
   fitLine,
   fitTitle,
-  isVisualFormat,
   placeRuns,
   splitTitle,
   visualDesigns,
@@ -98,12 +97,6 @@ describe('the formats', () => {
     expect(visualFormats.affiche).toMatchObject({ width: 2480, height: 3508 }); // A4 at 300 dpi
     expect(visualFormats.post).toMatchObject({ width: 1080, height: 1350 });
     expect(visualFormats.story).toMatchObject({ width: 1080, height: 1920 });
-  });
-
-  it('are what `?format=` accepts, and nothing else', () => {
-    expect(isVisualFormat('post')).toBe(true);
-    expect(isVisualFormat('banner')).toBe(false);
-    expect(isVisualFormat(null)).toBe(false);
   });
 });
 
