@@ -166,6 +166,10 @@ export function localeRoute(path: string, lang: Lang): string {
  * The route a URL path points at, with the deployment base and the language
  * prefix stripped off: `/ugab-suisse/en/a-propos` becomes `/a-propos`. Used to
  * point the language selector at the same page in another language.
+ *
+ * The page for an address that does not exist (src/pages/404.astro) is not a
+ * route and has no counterpart in another language, so it stands for the home
+ * page: its language selector leads home rather than to a second dead end.
  */
 export function routeFromPath(pathname: string, base = ''): string {
   let path = pathname;
@@ -176,7 +180,8 @@ export function routeFromPath(pathname: string, base = ''): string {
       path = path.slice(code.length + 1) || '/';
     }
   }
-  return path.replace(/\/$/, '') || '/';
+  const route = path.replace(/\/$/, '') || '/';
+  return route === '/404' ? '/' : route;
 }
 
 /**

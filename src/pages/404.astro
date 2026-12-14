@@ -1,0 +1,70 @@
+---
+/**
+ * What the server answers for an address that does not exist.
+ *
+ * One file, at the root of the build, because that is the only shape both
+ * hosts understand: Apache is pointed at it by the `ErrorDocument` line that
+ * `scripts/server-rules.sh` writes at publish time, and GitHub Pages serves a
+ * root `404.html` on its own.
+ *
+ * It speaks both languages on one page. The server cannot know which one the
+ * visitor was reading — the address they asked for does not exist, so there is
+ * no route to take the language from — and guessing French for somebody who
+ * followed an English link is a dead end with no way out they can read.
+ *
+ * No `section`: a page without one declares no language alternates and never
+ * falls back, which is right for a page that is not a route.
+ */
+import { routes } from '../i18n/ui';
+import { withBase } from '../i18n/utils';
+import Layout from '../layouts/Layout.astro';
+
+const ways = [
+  {
+    lang: 'fr',
+    heading: "Cette page n'existe pas",
+    body: "L'adresse a peut-être changé, ou le lien que vous avez suivi est incomplet. Le reste du site est à sa place.",
+    home: { label: "Revenir à l'accueil", href: withBase('/') },
+    events: { label: 'Voir les événements', href: withBase(routes.events) },
+  },
+  {
+    lang: 'en',
+    heading: 'This page does not exist',
+    body: 'The address may have changed, or the link you followed is incomplete. The rest of the site is where it was.',
+    home: { label: 'Back to the home page', href: withBase('/en/') },
+    events: { label: 'See the events', href: withBase(`/en${routes.events}`) },
+  },
+] as const;
+---
+
+<Layout
+  lang="fr"
+  title="Page introuvable"
+  description="Cette adresse ne correspond à aucune page du site de l'UGAB Comité Suisse."
+>
+  <section class="bg-ink text-white">
+    <div class="mx-auto max-w-page px-6 py-section-lg">
+      <div class="max-w-3xl">
+        <div class="eyebrow mb-6 text-gold-light">404</div>
+        <h1 class="font-display text-display-lg">Page introuvable</h1>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-section">
+    <div class="mx-auto max-w-page px-6">
+      <div class="max-w-3xl space-y-12">
+        {ways.map((way) => (
+          <div lang={way.lang}>
+            <h2 class="font-display text-display-sm mb-4">{way.heading}</h2>
+            <p class="text-base leading-relaxed text-ink-soft mb-4">{way.body}</p>
+            <p class="flex flex-col gap-2 sm:flex-row sm:gap-6 text-base">
+              <a href={way.home.href} class="text-navy underline">{way.home.label}</a>
+              <a href={way.events.href} class="text-navy underline">{way.events.label}</a>
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
