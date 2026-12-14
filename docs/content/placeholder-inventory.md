@@ -54,7 +54,7 @@ Comité supplies rather than among the last.
 | --- | --- | --- |
 | Bureau: names and 4-line biographies, FR and EN | `src/content/bureau/` is empty; the À propos section shows only its heading | ⬜ awaited |
 | Official contact details — postal box, telephone, e-mail | `contactEmail` in `src/i18n/ui.ts` is the prototype's `contact@ugab.ch`; the Contact page says the rest is pending | ⬜ awaited |
-| Social media accounts | The footer links to none rather than guessing | ⬜ awaited |
+| Social media accounts | Instagram is linked from the footer (`instagramUrl` in `src/i18n/ui.ts`, given 2026-12-14); Facebook and LinkedIn are not linked until confirmed | ⬜ awaited — Instagram supplied |
 | Sponsorship tiers — confirmed amounts and counterparts | The Don page prints them without a warning since 2026-12-14, on the webmaster's word; the Comité's written confirmation is not recorded | ◐ published, confirmation not on file |
 | Armenian translations | No longer awaited: the Armenian locale was removed on 2026-12-13 and the site is in French and English ([ADR-0003](../adr/0003-french-and-english-only.md)) | ✖ withdrawn |
 | Real events | `src/content/events/` is empty; the Événements page says so | ⬜ awaited |

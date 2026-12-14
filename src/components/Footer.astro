@@ -1,5 +1,5 @@
 ---
-import { languages, legalRoutes, localeRoute, primaryNav, routeFromPath, routes } from '../i18n/ui';
+import { instagramUrl, languages, legalRoutes, localeRoute, primaryNav, routeFromPath, routes } from '../i18n/ui';
 import { type Lang, useTranslations, withBase } from '../i18n/utils';
 import { editorial } from '../lib/content';
 
@@ -46,16 +46,27 @@ const languageLinks = (Object.keys(languages) as Lang[]).map((code) => ({
   already uses to separate the copyright row.
 */}
 <footer class="on-dark border-t border-white/20 bg-ink text-paper">
-  <div class="mx-auto grid max-w-page gap-12 px-6 py-16 md:grid-cols-4">
-    <div class="md:col-span-2">
+  <div class="mx-auto grid max-w-page gap-12 px-6 py-16 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="sm:col-span-2">
       <p class="mb-3 font-display text-2xl">{t('site.title')}</p>
       <p class="mb-6 max-w-md text-sm leading-relaxed text-paper-deep">
         {t('footer.description')}
       </p>
-      <!--
-        Social media: the official accounts are owed by the Comité (#9). No link
-        is published until they are confirmed.
-      -->
+      {/*
+        The accounts the site links. Instagram is the Comité's; Facebook and
+        LinkedIn are still owed (#9) and are published only once confirmed.
+      */}
+      <ul class="flex flex-wrap gap-5 text-sm">
+        <li>
+          <a
+            href={instagramUrl}
+            rel="noopener noreferrer"
+            class="font-semibold transition hover:text-gold-light"
+          >
+            Instagram
+          </a>
+        </li>
+      </ul>
     </div>
 
     <nav aria-label={t('nav.label')}>
@@ -81,19 +92,21 @@ const languageLinks = (Object.keys(languages) as Lang[]).map((code) => ({
   </div>
 
   <div class="border-t border-white/20">
-    <div class="mx-auto flex max-w-page flex-col items-center justify-between gap-3 px-6 py-6 text-xs text-paper-deep md:flex-row">
+    <div class="mx-auto flex max-w-page flex-col gap-4 px-6 py-6 text-xs text-paper-deep xl:flex-row xl:items-center xl:justify-between xl:gap-8">
       <p>© {year} {t('footer.copyright')}</p>
       <!--
         Linked in the language being read: a link that changes language under
         the visitor is worse than either language.
       -->
-      <div class="flex flex-wrap items-center gap-6">
-        <a href={link(legalRoutes.legal)} class="hover:text-white">{t('footer.legal')}</a>
-        <a href={link(legalRoutes.privacy)} class="hover:text-white">{t('footer.privacy')}</a>
-        <a href={link(legalRoutes.accessibility)} class="hover:text-white">
-          {t('footer.accessibility')}
-        </a>
-        <nav class="flex items-center gap-3" aria-label={t('fallback.label')}>
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
+        <div class="flex flex-wrap gap-x-6 gap-y-2">
+          <a href={link(legalRoutes.legal)} class="whitespace-nowrap hover:text-white">{t('footer.legal')}</a>
+          <a href={link(legalRoutes.privacy)} class="whitespace-nowrap hover:text-white">{t('footer.privacy')}</a>
+          <a href={link(legalRoutes.accessibility)} class="whitespace-nowrap hover:text-white">
+            {t('footer.accessibility')}
+          </a>
+        </div>
+        <nav class="flex shrink-0 items-center gap-3" aria-label={t('fallback.label')}>
           {languageLinks.map((item) => (
             <a
               href={item.href}
