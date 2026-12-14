@@ -90,7 +90,10 @@ test('a production build publishes what the Comité published, and only that', (
 test('every published event has its poster page, which no visitor is led to', () => {
   // Built as the public site is: indexable. The poster page has to stay out of
   // the search results there, which is the only place the question arises.
-  const site = build({ PUBLIC_SITE_INDEXABLE: 'true', SITE_URL: 'https://example.ch' });
+  // No SITE_URL: a fixture build reuses the photographs the main build already
+  // processed, and a different address would ask for them again, from a
+  // temporary directory that does not hold them.
+  const site = build({ PUBLIC_SITE_INDEXABLE: 'true' });
   assert.equal(site.status, 0, `the build failed:\n${site.output}`);
 
   const visuals = readPage(site.outDir, '/evenements/2099-gala-sanity/visuels/');
@@ -99,7 +102,11 @@ test('every published event has its poster page, which no visitor is led to', ()
   }
   assert.match(visuals, /Gala saisi dans Sanity/, 'the pictures are drawn from the fiche');
   assert.match(visuals, new RegExp(`/uploads/sanity/${PHOTO_HASH}\\.jpg`));
-  assert.match(visuals, /example\.ch/, 'the poster names the site it sends people to');
+  assert.match(
+    visuals,
+    /&quot;site&quot;:&quot;alexikm\.github\.io&quot;/,
+    'the poster names the site it sends people to',
+  );
   assert.match(
     visuals,
     /<meta name="robots" content="noindex, nofollow"/,
