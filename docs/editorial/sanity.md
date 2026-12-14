@@ -158,8 +158,8 @@ The decision is taken; these are what it leaves open. None is hidden by a passin
   `SANITY_READ_TOKEN`, and builds from `src/content/` while the first is empty.
 - **The approved copy can now be departed from.** `docs/content/site-copy.md`
   is the text the Comité signed off, and the key figures and sponsorship amounts
-  in it can be overwritten from the Studio without that file changing. If the
-  trial is adopted, that file says which lines are now the Studio's.
+  in it can be overwritten from the Studio without that file changing. That
+  file does not yet say which lines are now the Studio's.
 - **Sanity is in the processor register since 2026-12-14**, as `active` with no
   hostname: the build reads it, a visitor's browser never does. The entry says
   what the pages Sanity publishes say and no more — the contracting company is

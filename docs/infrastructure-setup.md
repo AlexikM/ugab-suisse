@@ -41,8 +41,8 @@ To send:
 
 ## 2. The domain question — **Comité**
 
-- [ ] Decide the **primary** domain: `ugab-suisse.org` or `ugab-geneve.ch`.
-- [ ] Register **both** extensions, so nobody else takes the other.
+- [x] The **primary** domain is `ugabsuisse.ch`; `ugabsuisse.org` is registered too. Both sit in the Infomaniak account of ISKENDERIAN Sàrl, not yet in an account in the association's name (seen 2026-12-13).
+- [x] Both extensions are registered.
 - [ ] Registrar account in the **association's name**, contact address a
       committee address rather than a personal one.
 - [ ] Auto-renew on, against a payment method the association controls.
@@ -183,7 +183,7 @@ names it; nothing is transferred and the published site is untouched.
 
 | Name | What goes in it |
 | --- | --- |
-| `PROD_SITE_URL` | The public address, e.g. `https://ugab-suisse.org`. **This variable is the on-switch.** While it is empty, production deploys are skipped and the run says so in its summary instead of failing; the moment it has a value, every push to `main` publishes. Set it last. |
+| `PROD_SITE_URL` | The public address, `https://ugabsuisse.ch`. **This variable is the on-switch.** While it is empty, production deploys are skipped and the run says so in its summary instead of failing; the moment it has a value, every push to `main` publishes. Set it last. |
 | `STAGING_SITE_URL` | The staging address |
 
 Variables rather than secrets on purpose: a masked URL turns every failure

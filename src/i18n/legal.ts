@@ -312,7 +312,7 @@ export interface LegalPage {
 }
 
 /** The date the wording below was last reviewed. Rendered on every legal page. */
-export const lastReviewed = '2026-08-21';
+export const lastReviewed = '2026-12-14';
 
 export const preLaunchNotice: Record<
   LegalLang,
