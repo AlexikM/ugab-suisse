@@ -59,40 +59,76 @@ sont obligatoires. Vous compléterez plus tard.
 
 ### Ensuite, l'annonce
 
-6. **Ouvrez** `https://[adresse-du-site]/admin/` et connectez-vous.
-7. Dans le menu de gauche, cliquez sur **Événements**, puis sur **New Événement**.
+6. **Ouvrez** <https://ugab-suisse.sanity.studio> et connectez-vous : avec votre
+   compte Google, ou avec une adresse e-mail et un mot de passe. Utilisez
+   toujours la même méthode, celle de l'adresse à laquelle vous avez été invité.
+7. Dans le menu de gauche, cliquez sur **Événements**, puis sur le bouton
+   **Créer** (le crayon, en haut de la liste).
 8. **Remplissez les champs.** Chaque champ porte une explication sous son
    intitulé — lisez-la en cas de doute, elle a été écrite pour vous.
-9. **Collez l'identifiant de la boutique** dans « Identifiant de la boutique ».
-   Le module de réservation s'affiche alors sur la page de l'événement, et c'est
-   la billetterie — pas le site — qui y annonce les places encore libres.
-10. **Téléversez la photo principale.** Elle sera redimensionnée automatiquement :
+9. Après le titre et la date, cliquez sur **Générer** à côté de « Adresse de la
+   page ». C'est la fin de l'adresse de l'annonce sur le site ; ne la modifiez
+   plus une fois l'annonce publiée, elle figure sur les invitations.
+10. **Collez l'identifiant de la boutique** dans « Identifiant de la boutique ».
+    Le module de réservation s'affiche alors sur la page de l'événement, et c'est
+    la billetterie — pas le site — qui y annonce les places encore libres.
+11. **Envoyez la photo principale.** Elle sera redimensionnée automatiquement :
     n'y touchez pas avant de l'envoyer.
-11. **Enregistrez en brouillon** si vous voulez le relire à tête reposée, ou faire
-    valider par un autre membre du Comité.
-12. **Publiez** quand vous êtes prêt.
+12. **Vous n'avez rien à enregistrer** : la fiche s'enregistre à chaque frappe,
+    comme brouillon. Fermez-la et revenez-y quand vous voulez.
+13. **Cliquez sur « Publier »**, en bas à droite, quand vous êtes prêt.
 
 Si la billetterie n'est pas encore prête, publiez quand même : l'annonce
 fonctionne sans, et propose au visiteur d'écrire au Comité. Vous reviendrez
 coller l'identifiant plus tard.
 
-## Les trois états d'une annonce
+## Les états d'une annonce
 
-**Brouillon** — la case « Brouillon » est cochée. Vous préparez l'annonce ;
-elle n'apparaît nulle part sur le site, et son adresse n'existe pas encore.
+**Brouillon** — tant que vous n'avez pas cliqué sur « Publier ». Vous préparez
+l'annonce ; elle n'apparaît nulle part sur le site public, et son adresse
+n'existe pas encore.
 
-**En relecture** — la case est toujours cochée, et une autre personne du Comité
-relit l'annonce. C'est l'étape qui évite les erreurs de date et les fautes de
-frappe sur un nom propre : deux paires d'yeux avant que ce soit public.
+**En relecture** — toujours brouillon, et une autre personne du Comité la relit
+dans l'interface d'édition : tous les éditeurs voient les brouillons. C'est
+l'étape qui évite les erreurs de date et les fautes de frappe sur un nom
+propre : deux paires d'yeux avant que ce soit public.
 
-**Publiée** — vous décochez la case. L'annonce est en ligne pour tout le monde,
-tout de suite.
+**Publiée** — vous avez cliqué sur « Publier ». L'annonce rejoint le site à sa
+prochaine mise à jour.
 
-Un **site de préproduction** est prévu : une copie privée du site, protégée par
-un mot de passe, où les brouillons s'affichent comme de vraies pages. La
-relecture s'y fera alors sur la page elle-même plutôt que sur le formulaire. Il
-dépend de l'hébergement, qui n'est pas encore ouvert ; tant qu'il n'est pas en
-place, faites relire l'annonce directement dans l'interface d'édition.
+**Une annonce déjà publiée que vous modifiez** redevient un brouillon *pour ses
+modifications seulement* : la version publiée reste en ligne telle quelle
+jusqu'à ce que vous cliquiez de nouveau sur « Publier ».
+
+**La mise à jour du site n'est pas instantanée.** Le site est fait de pages
+figées, reconstruites à partir de ce que vous avez publié. Après « Publier »,
+écrivez au webmaster, qui lance la mise à jour : comptez quelques minutes une
+fois qu'il l'a fait.
+
+## L'affiche et les images Instagram
+
+Vous n'avez rien à dessiner. Le site fabrique trois images à partir de la
+fiche : une **affiche A4**, une **publication Instagram** et une **story**.
+Elles reprennent le titre, la date et l'heure, le lieu, les tarifs et la photo
+principale — ce qui est écrit sur l'affiche est donc toujours ce qui est écrit
+sur le site.
+
+1. Dans la fiche de l'événement, ouvrez le menu à côté de « Publier » (la
+   flèche) et choisissez **Affiche et visuels**. La page s'ouvre dans un nouvel
+   onglet.
+2. Sous chaque image, cliquez sur **Télécharger l'image (PNG)**.
+3. Imprimez l'affiche, ou publiez les images depuis votre téléphone.
+
+L'adresse de cette page est celle de l'annonce, suivie de `/visuels/`. Elle
+n'est indiquée nulle part sur le site et les moteurs de recherche ne la
+référencent pas, mais elle ne contient rien de secret.
+
+**Pour corriger une image, corrigez la fiche**, publiez, et attendez la mise à
+jour du site : les trois images suivent. Un titre très long est réduit, puis
+coupé au-delà de quatre lignes — sur une affiche, un titre court se lit mieux.
+
+**« Affiche et visuels » est grisé** tant que l'annonce n'est pas publiée : les
+images sont dessinées à partir de la fiche publiée.
 
 ## Ce que la billetterie prélève, et comment en tenir compte
 
@@ -149,7 +185,7 @@ dans cet export-là et non dans celui du prestataire de dons.
 
 ## Après l'événement
 
-Revenez sur la fiche et ajoutez des photos dans la **galerie**. L'événement
+Revenez sur la fiche, ajoutez des photos dans la **galerie** et publiez. L'événement
 rejoint alors la page « Événements passés » : c'est ce que regarde une personne
 qui hésite à acheter un billet pour la prochaine soirée.
 
@@ -176,13 +212,9 @@ l'autre. Corrigez toujours les deux.
 **« Langue de la fiche »** — un événement en français et sa version anglaise sont
 deux fiches distinctes. Créez d'abord le français ; l'anglais peut attendre.
 
-**Supprimer une photo de la médiathèque** — ne le faites pas tant qu'une fiche
-l'utilise encore. Retirez d'abord la photo de la fiche, enregistrez, puis
-supprimez le fichier. Dans l'autre ordre, la fiche désigne une photo qui n'existe
-plus : le site refuse alors de se reconstruire, et plus rien ne se met en ligne —
-ni cet événement, ni les autres pages — tant que ce n'est pas corrigé. C'est
-volontaire : l'alternative était de publier une image cassée sur l'annonce d'un
-gala. Si cela vous arrive, écrivez au webmaster, c'est l'affaire de deux minutes.
+**Supprimer une photo** — retirez-la de la fiche, puis publiez. L'interface
+refuse de supprimer de sa médiathèque une photo qu'une fiche utilise encore :
+c'est volontaire, l'alternative était une image cassée sur l'annonce d'un gala.
 
 **Les langues** — le site est en français et en anglais. Il n'a pas de version
 arménienne : c'est une décision du 13 décembre 2026, pas un oubli. Un nom ou un
@@ -200,14 +232,17 @@ pas pouvoir être modifiés par erreur la veille d'un gala. Pour tout cela,
 
 ## Si quelque chose ne va pas
 
-**Rien n'est perdu.** Chaque enregistrement est conservé, y compris la
-suppression d'une fiche : l'historique des modifications s'affiche dans le
-panneau « History », à droite de l'éditeur.
+**Presque rien n'est perdu.** L'interface garde l'historique de chaque fiche :
+ouvrez la fiche, puis le menu « Historique » en haut du formulaire. Vous y voyez
+qui a changé quoi, et vous pouvez **rétablir une version précédente** d'un clic.
 
-**Mais il n'y a pas de bouton pour rétablir une version précédente.** Le bouton
-« Revert Changes » annule seulement les modifications que vous n'avez pas encore
-enregistrées. Pour revenir à une version antérieure, écrivez au webmaster : c'est
-possible à tout moment, et c'est l'affaire de quelques minutes.
+**Cet historique est limité à quelques jours** avec la formule gratuite que le
+Comité utilise. Une erreur se corrige donc dans la semaine, pas six mois plus
+tard.
+
+**Une fiche supprimée ne se rétablit pas depuis l'interface.** Ne supprimez une
+annonce que si elle n'aurait jamais dû exister ; un événement passé reste en
+ligne, il rejoint les archives tout seul.
 
 En cas de doute, ne supprimez rien et signalez-le.
 
@@ -216,4 +251,6 @@ En cas de doute, ne supprimez rien et signalez-le.
 **Ne publiez jamais un événement fictif, même « pour tester ».** Le site annonce
 des soirées réelles dans des lieux réels à des prix réels : une fiche de test
 qui passe en ligne est une fausse annonce au nom de l'UGAB. Le site refuse
-d'ailleurs de se construire si une fiche est marquée comme exemple.
+d'ailleurs de se construire si une fiche est marquée comme exemple. Pour vous
+exercer, préparez un brouillon et ne le publiez pas : il ne quitte pas
+l'interface.
