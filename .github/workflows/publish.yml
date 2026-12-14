@@ -222,22 +222,23 @@ jobs:
           # whatever the build produces and only staging is forced shut.
           printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
 
-      # The password travels with the release, so a swap can never leave
-      # staging open for the length of a deploy. The file of accounts is not in
-      # the release: it sits beside the live directory on the server, where the
-      # web server does not serve it, and is written there once by hand.
-      - name: Shut staging behind a password
-        if: ${{ !inputs.indexable }}
+      # The server's rules travel with the release, so a swap can never leave
+      # the site without them: HTTPS only, the site's own page for a missing
+      # address and, on staging, a password. The file of accounts is not in the
+      # release: it sits beside the live directory on the server, where the web
+      # server does not serve it, and is written there once by hand. What each
+      # rule does and why is in scripts/server-rules.sh.
+      - name: Write the server's rules into the release
         env:
           DEPLOY_PATH: ${{ secrets.deploy_path }}
+          INDEXABLE: ${{ inputs.indexable }}
         run: |
           set -euo pipefail
-          {
-            echo 'AuthType Basic'
-            echo 'AuthName "UGAB Suisse - preproduction"'
-            echo "AuthUserFile ${DEPLOY_PATH%/}.htpasswd"
-            echo 'Require valid-user'
-          } > dist/.htaccess
+          if [ "$INDEXABLE" = "true" ]; then
+            scripts/server-rules.sh dist
+          else
+            scripts/server-rules.sh dist "${DEPLOY_PATH%/}.htpasswd"
+          fi
 
       - name: Install the deploy key
         env:
@@ -384,6 +385,32 @@ jobs:
               exit 1
             fi
           fi
+
+          # The same address over plain HTTP has to be sent to HTTPS, and to
+          # nothing else: on staging the alternative is a password prompt in
+          # clear, and anywhere it is a page served unencrypted.
+          plain="http://${url#https://}"
+          moved=$(curl --silent --show-error --output /dev/null --write-out '%{http_code} %{redirect_url}' $retry "$plain") || moved="000"
+          if [ "$moved" != "301 ${url}" ]; then
+            echo "::error title=Plain HTTP is not redirected::${plain} answered '${moved}', not a 301 to ${url}. See scripts/server-rules.sh."
+            exit 1
+          fi
+          echo "Plain HTTP is sent to HTTPS."
+
+          # And an address that does not exist has to say so, with this site's
+          # page: a 200 here means every mistyped link looks like a real page to
+          # a search engine, and the server's own error page is a dead end.
+          absent="${SITE_URL%/}/cette-adresse-n-existe-pas-${GITHUB_RUN_ID:-0}"
+          if [ "$INDEXABLE" = "true" ]; then
+            code=$(curl --silent --show-error --output missing.html --write-out '%{http_code}' $retry "$absent") || code=000
+          else
+            code=$(curl --silent --show-error --output missing.html --write-out '%{http_code}' $retry --user "$BASIC_AUTH" "$absent") || code=000
+          fi
+          if [ "$code" != "404" ] || ! grep -q '<html lang=' missing.html; then
+            echo "::error title=A missing address is not answered properly::${absent} answered HTTP ${code}; it has to answer 404 with the page built from src/pages/404.astro."
+            exit 1
+          fi
+          echo "A missing address answers 404 with the site's own page."
 
           echo "${url} is serving the new release."
 

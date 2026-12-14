@@ -87,6 +87,21 @@ Two things that flag cannot do on its own:
    trust: the staging smoke check makes an unauthenticated request first and
    **fails unless it is refused with a 401**.
 
+## The rules every release carries
+
+`scripts/server-rules.sh` writes that `.htaccess`, for production as well as
+staging, and the password is only one of the three things in it:
+
+- **Plain HTTP is redirected to HTTPS**, permanently. On staging the password
+  is asked for over HTTPS only, so a browser is moved before it is asked and
+  never sends the password in clear.
+- **An address that does not exist answers 404 with the site's own page**,
+  built from `src/pages/404.astro`.
+- **The password**, when the script is given the accounts file.
+
+The smoke check asserts the first two on every publish, beside the checks
+above. The reasoning for each rule is in the script.
+
 ## Atomicity
 
 A failed transfer must never leave a half-published site. The sequence:
