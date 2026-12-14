@@ -20,8 +20,8 @@ node --test "tests/compliance/**/*.test.mjs"
 ```
 
 Two checks are marked `todo` in that suite. A `todo` runs and is allowed to fail:
-they are expected to fail today and must pass before launch, and each one is a
-section A item below.
+they are expected to fail today and must pass before launch. One is item A4
+below; the other is the manual accessibility pass in section C.
 
 **A `todo` that has stopped failing is not good news, it is a gap.** It is
 reported as `ok … # TODO` and gates nothing, so the defect it was written for can
@@ -88,23 +88,25 @@ The intent — nothing is sold or traded — is preserved and is true.
 
 ### A3 — Third parties the site contacts that nobody agreed to
 
-Each is introduced by a file owned by another workstream. Because they are real,
-the privacy policy admits to them: they are listed under `preLaunchExceptions` in
-`src/i18n/legal.ts` and rendered on the page as "retiré avant le lancement",
-because a policy that quietly omitted the fonts CDN it loads on every page would
-repeat the exact failure this rewrite exists to correct.
+Each was introduced by a file owned by another workstream. Because they were
+real, the privacy policy admitted to them: they were listed under
+`preLaunchExceptions` in `src/i18n/legal.ts` and rendered on the page as "retiré
+avant le lancement", because a policy that quietly omitted the fonts CDN it
+loads on every page would repeat the exact failure this rewrite exists to
+correct.
 
 As each is fixed, delete it from **both** `preLaunchExceptions` and
 `tests/compliance/lib/launch-blockers.mjs` — a test fails if the two disagree.
-When the lists empty, the pre-launch section disappears from the page on its own
-and the `todo` marker comes off the audit's last test.
+**Both lists are empty since 2026-12-14**: the exceptions are gone from the page
+and the `todo` marker is off the audit's last test, so a host recorded in either
+list from now on fails the suite rather than being counted.
 
 - [x] **Webmaster** — `fonts.googleapis.com` / `fonts.gstatic.com`: **done.** The typefaces are self-hosted as woff2 subsets in `public/fonts/`; the stylesheet link and both preconnect hints are gone from the layout.
 - [x] **Webmaster** — `www.openstreetmap.org`: **done.** The venue map no longer loads with the page; the address is written out with an explicit link the visitor chooses to follow.
 - [x] **Webmaster** — `api.web3forms.com`: **done.** The third-party form post is removed. The contact route now gives the committee's address and a mailto, with a stated pending state, until PRD 1 provides the Infomaniak handler and Turnstile.
-- [ ] **Webmaster** — `unpkg.com`: **half fixed.** The `/admin` shell and the CMS application bundle are now vendored at a pinned version, so an open version range no longer decides what code the back-office runs. The application still fetches components (Shiki, its own packages) from unpkg while running, so an editor session still depends on that CDN. No visitor page reaches any of it, and the privacy page says so. Either vendor the runtime-fetched components too, or accept the residual dependency in writing — the two options are set out in [`editorial/back-office-maintenance.md`](editorial/back-office-maintenance.md).
+- [x] **Webmaster** — `unpkg.com`: **done.** The editor that fetched from it was removed on 2026-12-14: the Comité edits in Sanity's Studio, which Sanity serves, and the site publishes nothing at `/admin` any more.
 
-*Automated check: `no third party remains that the committee never agreed to` — `third-party-requests.test.mjs`, marked `todo`.*
+*Automated check: `no third party remains that the committee never agreed to` — `third-party-requests.test.mjs`, an ordinary assertion since the list emptied.*
 
 ### A4 — Facts the committee still owes
 
@@ -146,7 +148,7 @@ correctly without it in the meantime.
 
 - [x] **Webmaster** — link the accessibility statement from the site footer: **done.** It is in the footer of every page, and a test fails if it leaves. It offers someone a way to complete a donation the site blocks them from making; a route only reachable through the privacy policy is not a route.
 - [x] **Webmaster** — publish the English legal pages: **done.** The three pages are served at `/en/…` from the English copy in `src/i18n/legal.ts`, the footer links them in the language being read, and the compliance sweeps run over all nine addresses rather than the three French ones. The two visitors the policy is written for — an EU donor exercising GDPR rights, an English-speaking supporter — read it in English.
-- [ ] **Committee** — supply the Armenian translations of the three legal pages, or decide explicitly that the legal pages stay FR/EN on a trilingual site. Either is defensible; silence is not. **In the meantime** `/hy/mentions-legales`, `/hy/confidentialite` and `/hy/accessibilite` exist, serve the French text and say so, exactly as every other Armenian route does — so the decision changes a translation, not a routing table.
+- [x] **Webmaster** — the legal pages exist in every language of the site. Settled on 2026-12-13 by removing the Armenian locale: the site is in French and English, and so are the three legal pages ([ADR-0003](adr/0003-french-and-english-only.md)). The Committee's confirmation of that decision is still to be recorded.
 - [x] **Webmaster** — wire the compliance suite into `npm run test` and the pull-request workflow: **done**, and it now also gates publication. `npm run test` chains the compliance suite, `ci.yml` runs it on every pull request, and `deploy.yml` calls that same workflow as a job every publish depends on. A commit that fails it cannot reach the published site. Until that last part landed, the privacy policy's claim that an automated check compares its list against the published site was true of the code and untrue of the pipeline — see [issue #33](https://github.com/AlexikM/ugab-suisse/issues/33) and [`deploy-pipeline.md`](deploy-pipeline.md).
 - [x] **Webmaster** — tell people what happens to a contact message *before* they send it: **done.** The sentence sits beside the address that sends it — where the message goes, who reads it, how long it is kept — with the policy linked in the language being read. A test compares the retention it states against the privacy policy of the same language, so the two cannot drift. When PRD 1 replaces the mailto with the Infomaniak form, the block moves under the submit control and the wording stands.
 
@@ -158,7 +160,7 @@ correctly without it in the meantime.
 
 ## B. Re-run after the payment and ticketing providers are configured
 
-- [ ] **Webmaster** — set each provider's return URL to the confirmation page for the language the visitor was reading: `returnRoutes` in `src/i18n/ui.ts` lists both, and each exists in all three locales.
+- [ ] **Webmaster** — set each provider's return URL to the confirmation page for the language the visitor was reading: `returnRoutes` in `src/i18n/ui.ts` lists both, and each exists in both languages.
 - [ ] **Webmaster** — decide what happens to the first-party amount picker on the donation page once the embed brings its own.
 - [ ] **Webmaster** — restore the receipt-by-email sentences to the confirmation copy, once a provider genuinely sends them, and update the test that currently forbids them.
 
@@ -180,7 +182,7 @@ written and not afterwards unless someone looks again.
 The walkthrough the brief describes. Run it together, on the real site, and keep
 the result.
 
-- [ ] **Committee + webmaster** — every page in all three languages, including the Armenian the committee supplies.
+- [ ] **Committee + webmaster** — every page in both languages, French and English.
 - [ ] **Treasurer** — a real test donation, carried through to the bank. Confirm the amount arrives, the confirmation email is right, and the wording matches what A1 concluded.
 - [ ] **Committee** — the ticketing test in full: [`comite/tester-la-billetterie.md`](comite/tester-la-billetterie.md). One booking per ticket type through to the e-ticket and refunded, one prepayment order carried to release, one console sale, and one booking against a deliberately exhausted capacity. It is written there rather than here because it is run before **every** major event, not once before launch — the configuration is per-event, so last year's gala proves nothing about this year's.
 - [ ] **Committee** — send the contact form and the sponsorship form; confirm both arrive in a mailbox someone reads.

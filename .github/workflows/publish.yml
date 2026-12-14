@@ -54,6 +54,8 @@ on:
         required: false
       basic_auth:
         required: false
+      sanity_read_token:
+        required: false
 
 permissions:
   contents: read
@@ -162,6 +164,13 @@ jobs:
           # Comité reads the announcement on the real page, at its real address,
           # before anyone else can. Production gets `false`.
           UGAB_SHOW_DRAFTS: ${{ inputs.show_drafts }}
+          # Where the Comité's content is read from. Empty means src/content/;
+          # `sanity` means the Studio, and then the project id is required. The
+          # read token is only needed where drafts are built, which is staging.
+          # See docs/editorial/sanity.md.
+          UGAB_EDITORIAL_SOURCE: ${{ vars.UGAB_EDITORIAL_SOURCE }}
+          SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_READ_TOKEN: ${{ secrets.sanity_read_token }}
         run: npm run build
 
       - name: Refuse to publish a site built for a subdirectory
@@ -183,25 +192,6 @@ jobs:
             exit 1
           fi
 
-      - name: Take the demonstration back-office out of a public release
-        if: ${{ inputs.indexable }}
-        run: |
-          set -euo pipefail
-          # public/admin/demo/ is an editing interface that asks for nothing and
-          # saves nothing. It exists so the Comité can be shown the back-office
-          # without a GitHub account, on a preview nobody but them can reach.
-          #
-          # On a public site it is something else: an official-looking editor
-          # for the association, found by anyone who guesses the path. Nothing
-          # can be written through it — the backend cannot reach the repository
-          # — but "it does nothing" is not what it looks like, and what it looks
-          # like is the whole problem.
-          #
-          # Driven by the same flag as everything else here: indexable means a
-          # release for the public, and the demonstration is not for them.
-          rm -rf dist/admin/demo
-          echo 'Removed the demonstration back-office from a public release.'
-
       - name: Keep staging out of the search results
         if: ${{ !inputs.indexable }}
         run: |
@@ -212,6 +202,24 @@ jobs:
           # today, so nothing is overwritten; if one appears, production keeps
           # whatever the build produces and only staging is forced shut.
           printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+
+      # The server's rules travel with the release, so a swap can never leave
+      # the site without them: HTTPS only, the site's own page for a missing
+      # address and, on staging, a password. The file of accounts is not in the
+      # release: it sits beside the live directory on the server, where the web
+      # server does not serve it, and is written there once by hand. What each
+      # rule does and why is in scripts/server-rules.sh.
+      - name: Write the server's rules into the release
+        env:
+          DEPLOY_PATH: ${{ secrets.deploy_path }}
+          INDEXABLE: ${{ inputs.indexable }}
+        run: |
+          set -euo pipefail
+          if [ "$INDEXABLE" = "true" ]; then
+            scripts/server-rules.sh dist
+          else
+            scripts/server-rules.sh dist "${DEPLOY_PATH%/}.htpasswd"
+          fi
 
       - name: Install the deploy key
         env:
@@ -358,6 +366,32 @@ jobs:
               exit 1
             fi
           fi
+
+          # The same address over plain HTTP has to be sent to HTTPS, and to
+          # nothing else: on staging the alternative is a password prompt in
+          # clear, and anywhere it is a page served unencrypted.
+          plain="http://${url#https://}"
+          moved=$(curl --silent --show-error --output /dev/null --write-out '%{http_code} %{redirect_url}' $retry "$plain") || moved="000"
+          if [ "$moved" != "301 ${url}" ]; then
+            echo "::error title=Plain HTTP is not redirected::${plain} answered '${moved}', not a 301 to ${url}. See scripts/server-rules.sh."
+            exit 1
+          fi
+          echo "Plain HTTP is sent to HTTPS."
+
+          # And an address that does not exist has to say so, with this site's
+          # page: a 200 here means every mistyped link looks like a real page to
+          # a search engine, and the server's own error page is a dead end.
+          absent="${SITE_URL%/}/cette-adresse-n-existe-pas-${GITHUB_RUN_ID:-0}"
+          if [ "$INDEXABLE" = "true" ]; then
+            code=$(curl --silent --show-error --output missing.html --write-out '%{http_code}' $retry "$absent") || code=000
+          else
+            code=$(curl --silent --show-error --output missing.html --write-out '%{http_code}' $retry --user "$BASIC_AUTH" "$absent") || code=000
+          fi
+          if [ "$code" != "404" ] || ! grep -q '<html lang=' missing.html; then
+            echo "::error title=A missing address is not answered properly::${absent} answered HTTP ${code}; it has to answer 404 with the page built from src/pages/404.astro."
+            exit 1
+          fi
+          echo "A missing address answers 404 with the site's own page."
 
           echo "${url} is serving the new release."
 

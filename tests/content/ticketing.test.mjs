@@ -64,7 +64,7 @@ const page = (slug, locale = '') =>
  * the failure that costs the committee an evening.
  */
 test('a full room shows a sold-out state and offers no way to book, in every language', () => {
-  for (const locale of ['', '/en', '/hy']) {
+  for (const locale of ['', '/en']) {
     const html = page('2099-complet', locale);
     const where = `${locale || '/fr'}/evenements/2099-complet`;
 
@@ -166,7 +166,7 @@ test('no built page tells a visitor how many places there are', () => {
     '2099-minimal',
     '2020-passe',
   ]
-    .flatMap((slug) => ['', '/en', '/hy'].map((locale) => ({ slug, locale })))
+    .flatMap((slug) => ['', '/en'].map((locale) => ({ slug, locale })))
     .map(({ slug, locale }) => ({
       route: `[fixture] ${locale || ''}/evenements/${slug}`,
       html: page(slug, locale),
@@ -247,22 +247,24 @@ test('an event carrying a shop identifier mounts the provider’s booking widget
 });
 
 /**
- * The booking step is not available in Armenian, and the page says so before
- * the visitor gets there.
+ * The booking step is the provider's, in the provider's languages, and the
+ * page says which before the visitor gets there.
  *
- * PRD 6 records this as a limit rather than a defect: no Swiss provider offers
- * an Armenian checkout, and the site is trilingual. The same is true of
- * donations. An Armenian-reading visitor meeting a French payment form having
- * been told nothing is a worse experience than one who was warned on the page
- * they chose to book from — and the warning belongs beside the widget, not in a
- * committee guide.
+ * They are not the site's: the provider offers German, which the site does
+ * not. A visitor is better told on the page they chose to book from than left
+ * to find out inside the widget — and the note belongs beside the widget, not
+ * in a committee guide.
  */
-test('the page says the booking step is not in Armenian', () => {
+test('the page says which languages the booking step is in', () => {
   assert.match(
     visibleText(page('2099-billetterie-integree')),
     /français, en allemand ou en anglais/,
-    'nothing on the page warns that the booking step is not available in every language the ' +
-      'site is read in',
+    'nothing on the page says which languages the booking step is offered in',
+  );
+  assert.doesNotMatch(
+    visibleText(page('2099-billetterie-integree')),
+    /ne propose pas l['’]arménien/i,
+    'the note still apologises for an Armenian version the site no longer has',
   );
   assert.match(visibleText(page('2099-billetterie-integree', '/en')), /French, German or English/);
 });
@@ -449,14 +451,13 @@ test('a past event shows its photographs and no booking control', () => {
 // ---------------------------------------------------------------------------
 
 test('the booking confirmation page is reachable directly, in every language', () => {
-  for (const route of ['/evenements/merci', '/en/evenements/merci', '/hy/evenements/merci']) {
+  for (const route of ['/evenements/merci', '/en/evenements/merci']) {
     assert.ok(builtPageExists(route), `no booking confirmation was built at ${route}`);
     assert.match(readBuiltPage(route), /data-thanks="booking"/, `${route} is not the confirmation`);
   }
 
   assert.match(visibleText(readBuiltPage('/evenements/merci')), /Réservation confirmée/);
   assert.match(visibleText(readBuiltPage('/en/evenements/merci')), /Booking confirmed/);
-  assert.match(visibleText(readBuiltPage('/hy/evenements/merci')), /Réservation confirmée/);
 });
 
 test('no event may claim the address the booking confirmation uses', () => {

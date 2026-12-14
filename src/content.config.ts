@@ -4,32 +4,53 @@ import { fileURLToPath } from 'node:url';
 import { glob } from 'astro/loaders';
 
 import { bureauRoles } from './i18n/ui';
+import { sanityLoader } from './lib/sanity';
 
-// Where the editable content lives. Tests point this at a fixture directory so
-// they can build a site containing a deliberately broken or deliberately
-// incomplete entry without writing into src/content. Nothing else sets it.
+// Where the Markdown entries live, for a build that is not reading Sanity.
+// Tests point this at a fixture directory so they can build a site containing a
+// deliberately broken or deliberately incomplete entry without writing into
+// src/content. Nothing else sets it.
 const contentDir = process.env.UGAB_CONTENT_DIR ?? './src/content';
 
 /**
- * Where an uploaded photograph actually lives. `media_folder: public/uploads`
- * and `public_folder: /uploads` in `public/admin/config.yml` are the two halves
- * of one decision: the file is written to `public/uploads/`, and the fiche
- * carries `/uploads/…`. `withBase()` prefixes the base path at render time, and
- * nothing else touches either value.
+ * Where the content is read from. Set to `sanity`, it is what the Comité has
+ * published in Sanity, where an editor signs in with an email address — the
+ * only editing interface there is, and what every release is built from. See
+ * `docs/editorial/sanity.md`.
+ *
+ * Unset, it is the Markdown files under `src/content/` (or `UGAB_CONTENT_DIR`).
+ * No editor writes those any more: the interface at `/admin/` that did was
+ * removed on 2026-12-14. They are what the test suite builds from, fixture by
+ * fixture, and what a build with nothing configured falls back to — a fresh
+ * clone, a pull request, the GitHub Pages preview — so that none of them needs
+ * an account or a network. Nothing below this line differs between the two:
+ * same schema, same refusals, same pages.
+ */
+const fromSanity = process.env.UGAB_EDITORIAL_SOURCE === 'sanity';
+
+/**
+ * Where a fiche's photograph actually lives: the file is under
+ * `public/uploads/`, and the fiche carries `/uploads/…`. The Sanity loader
+ * copies each photograph the Comité uploaded into `public/uploads/sanity/`
+ * while the site is built; a Markdown entry names a file somebody put there by
+ * hand. `withBase()` prefixes the base path at render time, and nothing else
+ * touches either value.
  *
  * This is deliberately not read from the content directory. A fixture supplies
- * entries, never photographs; the médiathèque is the same folder in every build.
+ * entries, never photographs; the folder is the same one in every build.
  */
 const publicDir = new URL('../public/', import.meta.url);
 
 /**
  * Whether a fiche points at a photograph that is not there.
  *
- * This cannot be reached by choosing an image: the widget only offers files the
- * médiathèque already holds. It is reached by deleting one afterwards while a
- * fiche still names it — and what a visitor then gets is a broken image on a
- * real announcement, which nothing else in the build would notice. The entry is
- * valid, the page renders, the picture is a grey box.
+ * Read from Sanity this should not happen: the loader copies every photograph
+ * a fiche names before the entry is checked, and fails the build itself if a
+ * copy fails. It is reached by a Markdown entry naming a file that was never
+ * put under `public/uploads/`, or was deleted afterwards — and what a visitor
+ * then gets is a broken image on a real announcement, which nothing else in the
+ * build would notice. The entry is valid, the page renders, the picture is a
+ * grey box.
  *
  * The cost of catching it here is that the whole site stops building over a
  * missing photograph, which is heavier than the defect. It is the trade this
@@ -37,8 +58,8 @@ const publicDir = new URL('../public/', import.meta.url);
  * would embarrass the Comité in public fails before it reaches the public, and
  * the message says what to do about it.
  *
- * Only paths the médiathèque produces are checked. Anything else is somebody
- * else's file, and this build cannot say whether it exists.
+ * Only paths served by this site are checked. Anything else is somebody else's
+ * file, and this build cannot say whether it exists.
  */
 function photographIsMissing(reference: string): boolean {
   if (!reference.startsWith('/')) return false;
@@ -53,11 +74,13 @@ const missingPhotograph = (reference: string): string =>
   'absente publie une image cassée.';
 
 const events = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: `${contentDir}/events` }),
+  loader: fromSanity
+    ? sanityLoader('event')
+    : glob({ pattern: '**/*.md', base: `${contentDir}/events` }),
   schema: z
     .object({
       title: z.string(),
-      lang: z.enum(['fr', 'en', 'hy']).default('fr'),
+      lang: z.enum(['fr', 'en']).default('fr'),
       date: z.coerce.date(),
       /**
        * The last moment of an event that runs for more than one day: a weekend
@@ -96,7 +119,7 @@ const events = defineCollection({
        * and as an answer the Comité can give immediately without waiting for
        * anything. Ticked out of habit on an event that is selling, it hides a
        * working booking widget and nothing on the site says so — which is why
-       * the field help in the back-office says it in as many words.
+       * the field help in the Studio says it in as many words.
        */
       soldOut: z.boolean().default(false),
       /** Where a visitor buys a ticket, when the Comité has only a plain link. */
@@ -174,7 +197,9 @@ const events = defineCollection({
  * and biographies (#9) and the section publishes without them.
  */
 const bureau = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: `${contentDir}/bureau` }),
+  loader: fromSanity
+    ? sanityLoader('officer')
+    : glob({ pattern: '**/*.md', base: `${contentDir}/bureau` }),
   schema: z
     .object({
       role: z.enum(bureauRoles),
@@ -184,9 +209,6 @@ const bureau = defineCollection({
         .object({
           fr: z.string().optional(),
           en: z.string().optional(),
-          // Optional like the others: the Comité owes the Armenian translations
-          // (#9) and the bureau section publishes without them.
-          hy: z.string().optional(),
         })
         .optional(),
     })
@@ -205,4 +227,45 @@ const bureau = defineCollection({
     }),
 });
 
-export const collections = { events, bureau };
+/** A line of text the Comité writes in French and, if it wishes, in English. */
+const inBothLanguages = z.object({ fr: z.string().optional(), en: z.string().optional() });
+
+/**
+ * Textes du site — the three blocks of the site's own copy an editor can
+ * change: the contact details, the key figures, the sponsorship amounts. See
+ * `docs/editorial/editable-text-blocks.md` for why these and no others.
+ *
+ * **Everything is optional, at every depth, on purpose.** Nothing an editor can
+ * leave empty, or half typed, may stop the site from building: the approved
+ * copy in `src/i18n/` is printed wherever a field is missing, and that decision
+ * is `siteTexts()` in `src/lib/content.ts`, not this schema.
+ *
+ * Only the Studio fills it. Read from `src/content/`, the collection has no
+ * entry and the site prints the approved copy throughout.
+ */
+const textes = defineCollection({
+  loader: fromSanity ? sanityLoader('siteTexts') : async () => [],
+  schema: z.object({
+    contact: z
+      .object({
+        postalAddress: z.string().optional(),
+        email: z.string().optional(),
+        phone: z.string().optional(),
+        registrationNumber: z.string().optional(),
+      })
+      .optional(),
+    keyFigures: z
+      .array(z.object({ value: inBothLanguages.optional(), label: inBothLanguages.optional() }))
+      .optional(),
+    sponsorshipAmounts: z
+      .object({
+        bronze: inBothLanguages.optional(),
+        silver: inBothLanguages.optional(),
+        gold: inBothLanguages.optional(),
+        platinum: inBothLanguages.optional(),
+      })
+      .optional(),
+  }),
+});
+
+export const collections = { events, bureau, textes };

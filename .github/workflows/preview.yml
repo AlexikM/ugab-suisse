@@ -110,7 +110,6 @@ jobs:
             echo "### Preview published"
             echo
             echo "- Site — ${{ steps.deploy.outputs.page_url }}"
-            echo "- Back-office (demonstration, no account) — ${{ steps.deploy.outputs.page_url }}admin/demo/"
             echo
-            echo "The address is public. Nothing typed into the demonstration back-office is saved."
+            echo "The address is public. The preview is built from the example fiches in src/content/, not from what the Comité has written in the Studio."
           } >> "$GITHUB_STEP_SUMMARY"

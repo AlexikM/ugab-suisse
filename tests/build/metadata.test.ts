@@ -9,14 +9,13 @@ import { describe, expect, it } from 'vitest';
  * static markup, so reading the output is a complete answer and costs
  * milliseconds instead of a browser launch.
  *
- * The promise being protected is the trilingual one. Three language versions of
- * a page that do not cross-reference each other are three competing pages, and
- * a search engine will pick one and bury the others — which for this committee
- * means the Armenian-speaking part of its own community never finds it.
+ * The promise being protected is the bilingual one. Two language versions of
+ * a page that do not cross-reference each other are two competing pages, and
+ * a search engine will pick one and bury the other.
  */
 
 const DIST = 'dist';
-const LOCALES = ['fr', 'en', 'hy'] as const;
+const LOCALES = ['fr', 'en'] as const;
 
 function pages(dir = DIST, found: Array<{ route: string; html: string }> = []) {
   for (const entry of readdirSync(dir)) {
@@ -33,18 +32,15 @@ function pages(dir = DIST, found: Array<{ route: string; html: string }> = []) {
 const all = pages();
 
 /**
- * Redirect stubs are not pages, and `/admin` is the editors' shell.
+ * Redirect stubs are not pages.
  *
  * The legal pages used to be excluded here as "French-only by design". They are
- * not any more: they have an address in all three languages, the Armenian one
- * serving French and saying so, exactly like every other page. Every assertion
+ * not any more: they have an address in both languages, exactly like every
+ * other page. Every assertion
  * below now applies to them too, which is the point of removing the exclusion
  * rather than adding a second list.
  */
-const localised = all.filter(
-  ({ route, html }) =>
-    !/<meta[^>]+http-equiv=["']?refresh/i.test(html) && !route.startsWith('/admin'),
-);
+const localised = all.filter(({ html }) => !/<meta[^>]+http-equiv=["']?refresh/i.test(html));
 
 describe('the build produces pages at all', () => {
   it('found index pages to assert against', () => {

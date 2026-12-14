@@ -12,14 +12,15 @@
  * is a defect — `tests/build/design-tokens.test.ts` fails the build on one.
  *
  * Tailwind's own palette is switched off below (`--color-*: initial`) so that
- * `bg-blue-600` does not silently exist. The committee's four colours, plus
- * black and white, are the whole vocabulary.
+ * `bg-blue-600` does not silently exist. The colours below, plus black and
+ * white, are the whole vocabulary.
  */
 
 @theme {
   /* ---------------------------------------------------------------------
-   * Palette — the committee's four colours: Armenian red, navy, gold and an
-   * off-white ground. Ratios below are against `paper` unless stated, and are
+   * Palette — navy, gold and an off-white ground from the committee's brief,
+   * and the three blues of the UGAB network's own sites (agbu.org,
+   * ugabfrance.org) in place of the brief's Armenian red. Ratios below are against `paper` unless stated, and are
    * asserted in tests/build/contrast.test.ts. WCAG 2.2 AA wants 4.5:1 for body
    * text, 3:1 for large text and for the boundary of an interactive control.
    * ------------------------------------------------------------------- */
@@ -29,9 +30,25 @@
   --color-navy: #12294d; /* 13.65:1 on paper */
   --color-navy-deep: #0a1b36; /* hover and dark grounds; 17.17:1 with white */
 
-  /* Armenian red — the accent, and the donation call to action. */
-  --color-red: #b4121e; /* 6.50:1 on paper; 6.89:1 with white on it */
-  --color-red-deep: #8e0d17; /* hover; 9.46:1 with white */
+  /* Royal blue — the primary button, donation first. « Faire un don » on
+   * ugabfrance.org. It turns `blue` on hover, as that site's menu does. */
+  --color-royal: #203a8e; /* 10.21:1 with white on it */
+
+  /* Light blue — the secondary button, « Nous rejoindre » on ugabfrance.org.
+   * That site sets white on it, which is 2.56:1, below AA's 4.5:1; here the
+   * text is navy-deep, which passes on both the ground and its hover. */
+  --color-sky: #80a9af; /* text on it: navy-deep, never white */
+  --color-sky-deep: #6a959c; /* hover */
+
+  /* Azure — the light blue of the event posters only (src/lib/visuals.ts): the
+   * hour, and the lights of the two-tone photograph. Clearer than `sky`, which
+   * turns grey at poster size. It only ever meets navy-deep or paper, never
+   * royal: the two blues side by side were tried and refused. */
+  --color-azure: #8fb8de; /* text on it: navy-deep */
+
+  /* Blue — the accent where the colour is the text: hovered links, the current
+   * page, the focus ring. The blue agbu.org sets its own headings in. */
+  --color-blue: #215b91; /* 6.67:1 on paper */
 
   /* Gold — the ceremonial accent: eyebrows, rules, the footer headings. */
   --color-gold: #8a6714; /* 4.91:1 on paper — dark enough to set text on paper,
@@ -141,12 +158,12 @@
    * offset so the ring is legible against a dark button as well as a light one.
    */
   :focus-visible {
-    outline: 3px solid var(--color-red);
+    outline: 3px solid var(--color-blue);
     outline-offset: 2px;
     border-radius: 2px;
   }
 
-  /* Dark bands invert the ring, which would otherwise sit red on navy. */
+  /* Dark bands invert the ring, which would otherwise sit blue on navy. */
   .on-dark :focus-visible,
   .on-dark:focus-visible {
     outline-color: var(--color-gold-light);

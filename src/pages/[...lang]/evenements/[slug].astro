@@ -2,7 +2,7 @@
 import BookingPanel from '../../../components/BookingPanel.astro';
 import TicketTypes from '../../../components/TicketTypes.astro';
 import { pageContext } from '../../../i18n/fallback';
-import { formatLocale, languagePaths, localeRoute, routes } from '../../../i18n/ui';
+import { eventDateFormat, languagePaths, localeRoute, routes } from '../../../i18n/ui';
 import { type Lang, withBase } from '../../../i18n/utils';
 import Layout from '../../../layouts/Layout.astro';
 import { editorial } from '../../../lib/content';
@@ -51,9 +51,8 @@ if (!event) {
 const rendered = await event.body();
 const Body = rendered?.Content;
 
-const locale = formatLocale[served];
-const dateFmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' });
-const timeFmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+const dateFmt = eventDateFormat(served, { day: 'numeric', month: 'long', year: 'numeric' });
+const timeFmt = eventDateFormat(served, { hour: '2-digit', minute: '2-digit' });
 
 /**
  * A past event is an archive entry, and the brief asks for photographs rather
@@ -218,7 +217,7 @@ const directionsUrl = `https://www.openstreetmap.org/search?query=${encodeURICom
                 {' '}
                 <a
                   href={link(routes.contact)}
-                  class="text-navy underline underline-offset-4 hover:text-red"
+                  class="text-navy underline underline-offset-4 hover:text-blue"
                 >
                   {t('event.ask')}
                 </a>
@@ -271,7 +270,7 @@ const directionsUrl = `https://www.openstreetmap.org/search?query=${encodeURICom
             href={directionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="mt-4 inline-flex items-center gap-2 text-sm text-navy underline underline-offset-4 hover:text-red"
+            class="mt-4 inline-flex items-center gap-2 text-sm text-navy underline underline-offset-4 hover:text-blue"
           >
             {t('event.directions')}
             <span aria-hidden="true">↗</span>
@@ -283,7 +282,7 @@ const directionsUrl = `https://www.openstreetmap.org/search?query=${encodeURICom
   </section>
 
   <div class="mx-auto max-w-page px-6 py-12">
-    <a href={link(routes.events)} class="eyebrow inline-flex items-center border-b border-navy pb-1 text-navy hover:text-red">
+    <a href={link(routes.events)} class="eyebrow inline-flex items-center border-b border-navy pb-1 text-navy hover:text-blue">
       ← {t('event.all')}
     </a>
   </div>

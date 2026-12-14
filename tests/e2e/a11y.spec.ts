@@ -28,7 +28,9 @@ const PAGES = [
   // under a law they may only be able to read about in English.
   { route: './en/confidentialite/', name: 'privacy policy in English' },
   { route: './en/', name: 'home in English' },
-  { route: './hy/', name: 'home falling back to French' },
+  // What a mistyped or outdated link lands on. It is the one page nobody
+  // chooses to visit, and it has to offer a way out to whoever arrives.
+  { route: './404.html', name: 'page for a missing address' },
 ];
 
 for (const { route, name } of PAGES) {

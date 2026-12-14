@@ -17,11 +17,12 @@
 /**
  * The languages the copy in this file is written in.
  *
- * Not the site's languages: the site is trilingual and these pages are not. The
- * Armenian translations are owed by the committee (#9), and until they arrive an
- * Armenian visitor is served the French legal pages and told so — the same
- * fallback every other page uses. `src/i18n/fallback.ts` reads this list to
- * decide that, which is why it is a list and not a type alias.
+ * Today the same two as the site's. Kept as its own list because the two are
+ * different promises: a language can have its interface written before the
+ * association has signed off legal text in it, and a legal page in such a
+ * language serves French and says so — the same fallback every other page
+ * uses. `src/i18n/fallback.ts` reads this list to decide that, which is why it
+ * is a list and not a type alias.
  */
 export const legalLanguages = ['fr', 'en'] as const;
 
@@ -121,6 +122,35 @@ export const processors: Processor[] = [
     },
   },
   {
+    id: 'sanity',
+    name: {
+      fr: 'Sanity (Sanity US Inc., San Francisco, et Sanity AS, Oslo)',
+      en: 'Sanity (Sanity US Inc., San Francisco, and Sanity AS, Oslo)',
+    },
+    country: {
+      fr: 'États-Unis et Norvège ; infrastructure principale en Belgique, un traitement aux États-Unis restant possible',
+      en: 'United States and Norway; main infrastructure in Belgium, with processing in the United States remaining possible',
+    },
+    status: 'active',
+    // Read by the build, never by the visitor: the text is fetched and the
+    // photographs are copied into the site when it is published
+    // (src/lib/sanity.ts), so no page sends a browser to Sanity and the
+    // request audit has nothing to find.
+    hosts: [],
+    purpose: {
+      fr: "Outil d'édition du Comité : les annonces d'événements, la présentation du Bureau et quelques textes du site y sont rédigés avant d'être publiés ici. Votre navigateur ne s'y connecte jamais : le texte et les photographies sont copiés sur ce site au moment de sa publication.",
+      en: 'The Committee’s editing tool: event announcements, the presentation of the bureau and a few of the site’s texts are written there before being published here. Your browser never connects to it: the text and the photographs are copied onto this site when it is published.',
+    },
+    receives: {
+      fr: "Ce que le Comité y saisit : les noms, fonctions, biographies et portraits des membres du Bureau, les annonces d'événements, et l'adresse e-mail des personnes du Comité qui y ont un accès. Aucune donnée de visiteur, de donateur ni de participant.",
+      en: 'What the Committee enters there: the names, roles, biographies and portraits of the bureau members, the event announcements, and the email address of the Committee members who have access. No visitor, donor or attendee data.',
+    },
+    retention: {
+      fr: "Tant que la fiche existe dans l'outil. Une fiche supprimée en disparaît aussitôt, puis de ses sauvegardes selon les règles de Sanity, qui n'en publient pas la durée.",
+      en: 'For as long as the entry exists in the tool. A deleted entry leaves it at once, then its backups under Sanity’s own rules, which do not publish how long that takes.',
+    },
+  },
+  {
     id: 'payment',
     name: {
       fr: 'Prestataire de paiement suisse (RaiseNow SA ou Payrexx AG — non encore arrêté)',
@@ -204,9 +234,8 @@ export const hasPlannedProcessors = (): boolean => processors.some((p) => p.stat
 
 /**
  * Hosts the built site really does contact, that nobody chose and that must be
- * gone before launch. Each is introduced by a page or layout outside this
- * workstream; `tests/compliance/lib/launch-blockers.mjs` carries the owner and
- * the fix, and a test asserts the two lists agree.
+ * gone before launch. `tests/compliance/lib/launch-blockers.mjs` carries the
+ * owner and the fix of each, and a test asserts the two lists agree.
  *
  * They are published rather than hidden. A privacy policy that quietly omits the
  * fonts CDN it loads on every page is the same failure as the "jamais partagées
@@ -214,20 +243,16 @@ export const hasPlannedProcessors = (): boolean => processors.some((p) => p.stat
  * statement that the system does not honour. Saying so is uncomfortable, which
  * is the point: the discomfort is what gets it removed.
  *
- * Empty this list and the pre-launch section disappears on its own.
+ * Empty since 2026-12-14. The last entry was `unpkg.com`, which the editing
+ * interface the site used to serve at `/admin/` fetched components from; the
+ * Comité edits in Sanity now (the `sanity` processor above) and that interface
+ * is gone. An empty list prints nothing: the exceptions block of the pre-launch
+ * section disappears on its own, and comes back with the first entry.
  */
 export const preLaunchExceptions: Array<{
   host: string;
   what: Record<LegalLang, string>;
-}> = [
-  {
-    host: 'unpkg.com',
-    what: {
-      fr: "L'outil d'édition réservé au Comité est désormais installé sur nos serveurs, mais il va encore chercher certains de ses composants sur un dépôt public lorsqu'il fonctionne. Cette page n'est pas accessible aux visiteurs et ne traite aucune de vos données.",
-      en: 'The Committee’s editing tool now runs from our own servers, but still fetches some of its components from a public repository while running. That page is not reachable by visitors and processes none of your data.',
-    },
-  },
-];
+}> = [];
 
 // ---------------------------------------------------------------------------
 // Storage
@@ -287,7 +312,7 @@ export interface LegalPage {
 }
 
 /** The date the wording below was last reviewed. Rendered on every legal page. */
-export const lastReviewed = '2026-08-21';
+export const lastReviewed = '2026-12-14';
 
 export const preLaunchNotice: Record<
   LegalLang,
@@ -629,7 +654,6 @@ const accessibilityFr: LegalPage = {
         "Les étapes de don et de réservation sont fournies par des prestataires extérieurs. Leur accessibilité est la leur, pas la nôtre, et nous ne pouvons pas la corriger. Si l'une d'elles vous bloque, la solution de repli ci-dessous s'applique.",
         "L'itinéraire vers un lieu d'événement vous emmène sur un site de cartographie extérieur, dont l'accessibilité n'est pas la nôtre. L'adresse complète est toujours écrite en toutes lettres sur la page : personne n'a besoin de la carte pour savoir où aller.",
         "Si nous mettons en ligne un document PDF — le dossier de sponsoring, par exemple —, il n'est pas balisé pour la lecture assistée. Demandez-nous-en le contenu et nous vous l'envoyons autrement.",
-        "La version arménienne du site n'est pas encore disponible.",
       ],
     },
     {
@@ -677,7 +701,6 @@ const accessibilityEn: LegalPage = {
         'The donation and booking steps are supplied by outside providers. Their accessibility is theirs, not ours, and we cannot fix it. If one of them blocks you, the fallback below applies.',
         'Directions to a venue take you to an outside mapping site, whose accessibility is not ours. The full address is always written out on the page: nobody needs the map to know where to go.',
         'If we publish a PDF — the sponsorship pack, for instance — it is not tagged for assistive reading. Ask us for what is in it and we will send it another way.',
-        'The Armenian version of the site is not available yet.',
       ],
     },
     {

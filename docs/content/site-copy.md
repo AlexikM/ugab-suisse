@@ -1,7 +1,9 @@
 # Textes du site — UGAB Comité Suisse (Genève)
 
-Copie de travail des textes approuvés par le Comité (FR / EN). L'arménien (HY)
-sera fourni séparément par le Comité. **Source de vérité pour le contenu du
+Copie de travail des textes approuvés par le Comité (FR / EN). Le brief prévoyait
+aussi l'arménien (HY) ; le site n'en a pas, par décision du 13 décembre 2026
+(`docs/adr/0003-french-and-english-only.md`). Les mentions « HY » ci-dessous sont
+celles du brief d'origine. **Source de vérité pour le contenu du
 site** — remplace le PDF « Textes du site & plan du site » (20.08.2026).
 
 > Contenu éditorial uniquement. Les conditions contractuelles (honoraires,
@@ -200,7 +202,7 @@ l'argumentaire complet est sur la page Don.*
 - **EN** Each year, the Swiss Committee's galas, concerts and evenings bring together this same audience in the city's most prestigious venues. By becoming a partner, your company does more than associate its image with a noble cause and a century-old institution: it gains direct access to a rare network, and lasting visibility built on 120 years of international credibility.
 
 ### Packages de partenariat
-*Montants indicatifs — **à valider par le Comité avant publication**.*
+*Jusqu'au 2026-12-14, la page portait ici la mention « Montants indicatifs — à valider par le Comité avant publication ». Le webmaster l'a retirée ce jour-là ; la confirmation écrite du Comité n'est pas consignée.*
 
 | Package | Apport | Contreparties |
 | --- | --- | --- |
@@ -282,7 +284,7 @@ l'argumentaire complet est sur la page Don.*
 | Photos événements passés | JPEG HD — minimum 15 à 20 photos | ⬜ attendu |
 | Photos Arménie / communauté | JPEG HD — minimum 10 photos | ⬜ attendu |
 | Photos + biographies du bureau | 1 photo HD + 3-5 lignes par membre, FR et EN | ⬜ attendu |
-| Traductions arméniennes | Fichier Word, police Unicode arménienne | ⬜ attendu |
+| Traductions arméniennes | Fichier Word, police Unicode arménienne | ✖ retiré (13.12.2026) |
 | Dossier de sponsoring | PDF finalisé | ⬜ attendu |
 | Coordonnées officielles | Adresse, téléphone, e-mail | ⬜ attendu |
 | Comptes réseaux sociaux | URLs des comptes existants | ⬜ attendu |

@@ -78,15 +78,13 @@ test('a company representative finds the partnership offer on the donation page'
   for (const tier of ['Bronze', 'Argent', 'Or', 'Platine']) {
     assert.match(fr, new RegExp(tier), `the ${tier} tier is missing`);
   }
-  assert.match(
-    fr,
-    /indicatifs/i,
-    'the tier amounts are not confirmed by the Comité and the page must say so',
-  );
+  // The webmaster took the « montants indicatifs » warning off the page on
+  // 2026-12-14: the amounts are the ones the page now stands behind.
+  assert.doesNotMatch(fr, /indicatifs/i);
 
   const en = visibleText(readBuiltPage('/en/don'));
   assert.match(en, /Become a partner of our prestigious events/);
-  assert.match(en, /Indicative amounts/i);
+  assert.doesNotMatch(en, /Indicative amounts/i);
 });
 
 test('nothing claims donations are tax-deductible or receipted automatically', () => {

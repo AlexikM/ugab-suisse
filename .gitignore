@@ -29,3 +29,12 @@ test-results/
 
 # agent worktrees
 .claude/worktrees/
+
+# photographs copied from Sanity at build time (src/lib/sanity.ts)
+public/uploads/sanity/
+
+# the Studio is its own package
+studio/node_modules/
+studio/dist/
+studio/.sanity/
+studio/.env

@@ -1,20 +1,22 @@
 /**
  * What language a page is actually in, as opposed to the one its URL claims.
  *
- * The site is trilingual by construction and Armenian by instalments: every
- * route exists at `/hy/…` from the day the locale is added, but the words
- * arrive when the Comité delivers them (#9). Something has to decide what a
- * visitor sees in between, and the decision must be the same on every page.
+ * The site is in French and English. French is the complete set of strings by
+ * definition; English is whatever has been written so far. Every route exists
+ * at `/en/…`, and something has to decide what a visitor sees there when a
+ * string has been added in French and not yet in English. The decision must be
+ * the same on every page.
  *
  * The rule: **a page is in a language when every string it renders exists in
  * that language.** Otherwise it serves French and says so. Half a page in
- * Armenian and half in French would be worse than either — it reads as broken
+ * English and half in French would be worse than either — it reads as broken
  * rather than as honest.
  *
- * The consequence, which is the point: the Comité can finish one page at a
- * time. Paste the `home.*` keys into `armenian` in ./ui.ts and the Armenian
- * home page appears, on its own, while the rest of the site keeps falling back.
- * No developer, no restructuring, no deploy checklist.
+ * English is complete today, so nothing falls back. The rule is what keeps
+ * that true by accident never being relied on: a new French string with no
+ * English one turns its page French, visibly, until the English is written.
+ * The same rule would carry a third language one page at a time, if the Comité
+ * ever decides on one (docs/adr/0003-french-and-english-only.md).
  */
 
 import { isLegalLang } from './legal';
@@ -62,9 +64,10 @@ export function keysFor(section: Section): UiKey[] {
 export function isTranslated(lang: Lang, section: Section): boolean {
   // Asked before the default-language shortcut so the rule reads in one place:
   // a legal page is in a language only if the legal copy exists in it, whatever
-  // the interface strings say. The day Armenian chrome lands without Armenian
-  // legal copy, the legal pages must keep falling back — the alternative is half
-  // a page in each language, which is what this module exists to prevent.
+  // the interface strings say. A language whose chrome is written and whose
+  // legal copy is not must keep falling back on the legal pages — the
+  // alternative is half a page in each language, which is what this module
+  // exists to prevent.
   if (section === 'legal' && !isLegalLang(lang)) return false;
   if (lang === defaultLang) return true;
   const table = translations[lang];

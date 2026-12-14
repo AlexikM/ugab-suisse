@@ -91,8 +91,7 @@ nettement plus difficile que de l'ouvrir correctement.
 - **À quoi ça sert** — l'adresse du site, et la partie qui suit le `@` dans les
   adresses e-mail du Comité. Tout en dépend.
 - **Registrar** — *à fournir par le Comité*
-- **Domaine** — *à fournir par le Comité* (`ugab-suisse.org` ou `ugab-geneve.ch` ;
-  le choix appartient au Comité et attend l'accord du siège de l'UGAB)
+- **Domaine** — `ugabsuisse.ch` ; `ugabsuisse.org` y renvoie
 - **Titulaire du compte** — *à fournir par le Comité* — au nom de l'association
 - **Adresse e-mail de contact du compte** — *à fournir par le Comité* — une
   adresse du Comité, jamais l'adresse personnelle d'un membre : c'est là
@@ -197,13 +196,22 @@ nettement plus difficile que de l'ouvrir correctement.
 ### 7. Interface d'édition du site
 
 - **À quoi ça sert** — l'interface en français où le Comité publie les
-  événements, met à jour le Bureau et corrige les textes. Voir
-  [Publier un événement](publier-un-evenement.md).
-- **Adresse** — *à fournir par le Comité* — `/admin/` sur le site
-- **Comment on s'y connecte** — *à fournir par le Comité*
-- **Coût** — aucun ; l'interface est servie par le site lui-même
+  événements, met à jour le Bureau, corrige quelques textes du site et ouvre
+  l'affiche d'un événement. Voir [Publier un événement](publier-un-evenement.md).
+- **Prestataire** — Sanity (Sanity US Inc. / Sanity AS)
+- **Adresse** — <https://ugab-suisse.sanity.studio>
+- **Projet** — « UGAB Platforme Web », identifiant `frxka4sf` ; il se gère sur
+  <https://www.sanity.io/manage/project/frxka4sf>
+- **Comment on s'y connecte** — avec un compte Google, ou une adresse e-mail et
+  un mot de passe ; chaque éditeur est invité par son adresse
+- **Titulaire du projet** — au 14 décembre 2026, le compte du webmaster. À
+  transférer à un compte que l'association contrôle avant la remise : dans la
+  gestion du projet, « Members », inviter l'adresse du Comité comme
+  administrateur, puis retirer celle du webmaster
+- **Coût** — aucun : formule gratuite, vingt éditeurs au plus
 - **Qui a accès** — *à fournir par le Comité*
-- **Double authentification** — *à fournir par le Comité*
+- **Double authentification** — celle du compte Google de l'éditeur, quand il
+  se connecte par là ; *à fournir par le Comité* pour les autres
 - **Note** — les accès des éditeurs se retirent quand un membre quitte le Comité.
   C'est la case la plus souvent oubliée après une élection.
 

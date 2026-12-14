@@ -16,7 +16,7 @@ const link = (path: string, target: Lang = requested) => withBase(localeRoute(pa
 /**
  * Where the language selector sends a visitor: the same page in the other
  * language. Every page of the site has an address in every language, the legal
- * ones included — the Armenian ones serve French and say so — so the selector
+ * ones included, so the selector
  * never has to send anybody home from the page they were reading.
  */
 const currentRoute = routeFromPath(Astro.url.pathname, withBase('/'));
@@ -28,7 +28,7 @@ const currentRoute = routeFromPath(Astro.url.pathname, withBase('/'));
  * two of its entries are the actions the bar already carries as buttons —
  * Événements and Faire un don — and listing them again put the same `/don`
  * twice in the same 200 pixels: once as a link reading « Faire un don &
- * Sponsoring », once as the red button reading « Faire un don ». A visitor
+ * Sponsoring », once as the button reading « Faire un don ». A visitor
  * choosing between two controls that go to the same page is being asked a
  * question with one answer.
  *
@@ -90,7 +90,7 @@ const languageLinks = (Object.keys(languages) as Lang[]).map((code) => ({
 
     {/*
       Nav, then the language selector, then the actions — with room between the
-      three. The last nav link used to end at the exact pixel the red button
+      three. The last nav link used to end at the exact pixel the donation button
       began: « Contact » and « Faire un don » shared an edge, which read as one
       control cut in half.
     */}
@@ -101,8 +101,8 @@ const languageLinks = (Object.keys(languages) as Lang[]).map((code) => ({
             href={item.href}
             aria-current={item.current ? 'page' : undefined}
             class:list={[
-              'font-display text-[0.9375rem] font-semibold transition-colors hover:text-red',
-              item.current ? 'text-red' : 'text-ink',
+              'font-display text-[0.9375rem] font-semibold transition-colors hover:text-blue',
+              item.current ? 'text-blue' : 'text-ink',
             ]}
           >
             {item.label}
@@ -119,7 +119,7 @@ const languageLinks = (Object.keys(languages) as Lang[]).map((code) => ({
         block beside the donation button read as a second call to action, which
         is not what choosing a language is: it is a utility, and it should look
         like one. The current language is underlined rather than coloured, so it
-        cannot be mistaken for the red that marks the current page.
+        cannot be mistaken for the blue that marks the current page.
       */}
       <nav
         class="hidden items-center gap-3 sm:flex"
@@ -135,7 +135,7 @@ const languageLinks = (Object.keys(languages) as Lang[]).map((code) => ({
               'min-w-[26px] text-center font-display text-xs tracking-caps uppercase transition-colors',
               item.current
                 ? 'font-semibold text-ink underline underline-offset-4'
-                : 'text-ink-muted hover:text-red',
+                : 'text-ink-muted hover:text-blue',
             ]}
           >
             <span aria-hidden="true">{item.code}</span>
@@ -150,7 +150,7 @@ const languageLinks = (Object.keys(languages) as Lang[]).map((code) => ({
         These ran the full height of the header, top edge to bottom edge, which
         put their bottom exactly on the rule that closes the bar. The rule is
         painted underneath them — the full width, it was checked — but a warm
-        grey hairline reads against cream and disappears under a near-black
+        grey hairline reads against cream and disappears under a coloured
         slab, so the eye took each slab's own hard edge for the boundary and the
         buttons looked stuck onto the bar rather than held by it.
 
@@ -162,7 +162,7 @@ const languageLinks = (Object.keys(languages) as Lang[]).map((code) => ({
         <a
           href={link(routes.events)}
           aria-current={currentRoute === routes.events ? 'page' : undefined}
-          class="hidden h-12 items-center bg-ink px-5 font-display text-xs tracking-eyebrow text-white uppercase transition-colors hover:bg-navy md:h-14 md:px-7 md:text-sm lg:inline-flex"
+          class="hidden h-12 items-center bg-sky px-5 font-display text-xs tracking-eyebrow text-navy-deep uppercase transition-colors hover:bg-sky-deep md:h-14 md:px-7 md:text-sm lg:inline-flex"
         >
           {t('nav.events')}
         </a>
@@ -170,7 +170,7 @@ const languageLinks = (Object.keys(languages) as Lang[]).map((code) => ({
         <a
           href={link(routes.donate)}
           aria-current={currentRoute === routes.donate ? 'page' : undefined}
-          class="inline-flex h-12 items-center bg-red px-5 font-display text-xs tracking-eyebrow text-white uppercase transition-colors hover:bg-red-deep md:h-14 md:px-7 md:text-sm"
+          class="inline-flex h-12 items-center bg-royal px-5 font-display text-xs tracking-eyebrow text-white uppercase transition-colors hover:bg-blue md:h-14 md:px-7 md:text-sm"
           data-donate-cta
         >
           {t('nav.donate')}
@@ -210,7 +210,7 @@ const languageLinks = (Object.keys(languages) as Lang[]).map((code) => ({
         <a
           href={item.href}
           aria-current={item.current ? 'page' : undefined}
-          class="block border-b border-paper-soft py-3 font-display text-lg text-ink transition-colors last:border-0 hover:text-red"
+          class="block border-b border-paper-soft py-3 font-display text-lg text-ink transition-colors last:border-0 hover:text-blue"
         >
           {item.label}
         </a>
@@ -226,8 +226,8 @@ const languageLinks = (Object.keys(languages) as Lang[]).map((code) => ({
           class:list={[
             'inline-flex min-h-11 min-w-11 items-center justify-center border font-display text-sm tracking-caps uppercase',
             item.current
-              ? 'border-red font-semibold text-red'
-              : 'border-line-strong text-ink-muted hover:border-red hover:text-red',
+              ? 'border-blue font-semibold text-blue'
+              : 'border-line-strong text-ink-muted hover:border-blue hover:text-blue',
           ]}
         >
           <span aria-hidden="true">{item.code}</span>

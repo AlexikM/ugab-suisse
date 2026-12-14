@@ -214,7 +214,7 @@ export function withEmbedsBlocked(html) {
 
 /**
  * The legal notice and the privacy policy, at every address they are served
- * from — French, English, and the Armenian one that serves French.
+ * from — French and English.
  *
  * The sweeps in this directory exclude them, and it is worth being precise about
  * why, because "excluded" reads as "unchecked" and they are not. Those two pages
@@ -227,7 +227,7 @@ export function withEmbedsBlocked(html) {
  * it was protecting.
  */
 export const isLegalPage = (route) =>
-  /^\/(?:en\/|hy\/)?(?:mentions-legales|confidentialite)\/?$/.test(route);
+  /^\/(?:en\/)?(?:mentions-legales|confidentialite)\/?$/.test(route);
 
 /** Every href inside the page header — what the site offers a visitor. */
 export function headerLinks(html) {

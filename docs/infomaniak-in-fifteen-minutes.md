@@ -19,7 +19,7 @@ designed behaviour for "not configured yet", not a workaround.
 | Reachable | only with the password, at the address you give them |
 | Indexed | no — `noindex` on every page, `robots.txt` disallowing everything |
 | Drafts | yes — announcements they have not published are built, which is the point |
-| Back-office | `/admin/` with a token, and `/admin/demo/` with nothing at all |
+| Editing | not on this site: the Comité edits in the Studio, at `https://ugab-suisse.sanity.studio` — see [`editorial/sanity.md`](editorial/sanity.md) |
 
 The publish **refuses to finish** unless an unauthenticated request to the site
 is refused with a 401. Directory protection is not something you remember to
@@ -74,8 +74,8 @@ makes an unauthenticated request and fails unless it is refused.
 
 ### 5. Send the committee three things
 
-The address, the password, and the sentence that the back-office at
-`/admin/demo/` saves nothing.
+The address, the password, and the sentence that what they see there includes
+the fiches they have not published yet.
 
 ## What you are not editing
 
@@ -125,8 +125,5 @@ Say these to the committee rather than letting them be found:
 
 - **Drafts are visible.** That is what staging is for, and it means the address
   is not one to forward.
-- **The demonstration back-office saves nothing.** See
-  [`preview-on-github-pages.md`](preview-on-github-pages.md), which explains the
-  same back-office and the question behind it.
 - Everything in [`pre-launch-checklist.md`](pre-launch-checklist.md) that is
   still open — the committee's own details, the tax decision, the providers.

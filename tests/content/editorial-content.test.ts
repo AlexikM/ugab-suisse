@@ -307,7 +307,7 @@ describe('the Bureau', () => {
     expect(initialsOf('«Jean» Dupont')).toBe('JD');
     expect(initialsOf('...')).toBe('');
     expect(initialsOf('&')).toBe('');
-    // A letter, not an ASCII letter. The Bureau is read in Armenian too.
+    // A letter, not an ASCII letter: a name may be written in Armenian script.
     expect(initialsOf('Անի Սարգսյան')).toBe('ԱՍ');
     expect(initialsOf('Étienne Ôdet')).toBe('ÉÔ');
     // A name an editor typed with a leading space is still that person's name.

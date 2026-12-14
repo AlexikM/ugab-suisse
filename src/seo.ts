@@ -44,9 +44,9 @@ export interface Alternate {
 /**
  * The same page in every language, for the `<link rel="alternate">` tags.
  *
- * Every language is listed on every page, including the ones falling back to
- * French: the Armenian address exists, is stable, and becomes Armenian when the
- * translation lands. Hiding it until then would mean re-announcing the site to
+ * Every language is listed on every page, including one falling back to
+ * French: its address exists, is stable, and becomes that language when the
+ * translation lands. Hiding it until then would mean re-announcing the page to
  * search engines afterwards.
  *
  * `x-default` points at French, which is what an unprefixed URL serves.

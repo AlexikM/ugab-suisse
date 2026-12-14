@@ -111,7 +111,7 @@ const contactHref = withBase(localeRoute(routes.contact, requested));
       <a
         href="#billetterie"
         data-booking-control
-        class="inline-block text-lg font-medium text-navy underline underline-offset-4 hover:text-red"
+        class="inline-block text-lg font-medium text-navy underline underline-offset-4 hover:text-blue"
       >
         {t('event.book')} →
       </a>
@@ -122,7 +122,7 @@ const contactHref = withBase(localeRoute(routes.contact, requested));
         href={ticketUrl}
         data-booking-control
         rel="noopener"
-        class="inline-block text-lg font-medium text-navy underline underline-offset-4 hover:text-red"
+        class="inline-block text-lg font-medium text-navy underline underline-offset-4 hover:text-blue"
       >
         {t('event.book')} →
       </a>
@@ -131,7 +131,7 @@ const contactHref = withBase(localeRoute(routes.contact, requested));
     {state === 'unavailable' && (
       <a
         href={contactHref}
-        class="inline-block text-lg font-medium text-navy underline underline-offset-4 hover:text-red"
+        class="inline-block text-lg font-medium text-navy underline underline-offset-4 hover:text-blue"
       >
         {t('event.ask')} →
       </a>
@@ -151,7 +151,7 @@ const contactHref = withBase(localeRoute(routes.contact, requested));
         <p class="mt-4 text-sm leading-relaxed text-ink-muted">{t('event.sold_out_contact')}</p>
         <a
           href={contactHref}
-          class="eyebrow mt-6 inline-flex items-center border-b border-navy pb-1 text-navy hover:text-red"
+          class="eyebrow mt-6 inline-flex items-center border-b border-navy pb-1 text-navy hover:text-blue"
         >
           {t('event.ask')} →
         </a>
@@ -172,7 +172,7 @@ const contactHref = withBase(localeRoute(routes.contact, requested));
         <p class="mt-4 text-sm leading-relaxed text-ink-muted">{t('event.embed_blocked')}</p>
         <a
           href={contactHref}
-          class="eyebrow mt-4 inline-flex items-center border-b border-navy pb-1 text-navy hover:text-red"
+          class="eyebrow mt-4 inline-flex items-center border-b border-navy pb-1 text-navy hover:text-blue"
         >
           {t('event.ask')} →
         </a>
@@ -185,7 +185,7 @@ const contactHref = withBase(localeRoute(routes.contact, requested));
           href={ticketUrl}
           data-booking-control
           rel="noopener"
-          class="eyebrow inline-flex items-center bg-red px-8 py-4 text-white transition hover:bg-red-deep"
+          class="eyebrow inline-flex items-center bg-royal px-8 py-4 text-white transition hover:bg-blue"
         >
           {t('event.book')} →
         </a>
@@ -202,7 +202,7 @@ const contactHref = withBase(localeRoute(routes.contact, requested));
       >
         <a
           href={contactHref}
-          class="eyebrow inline-flex items-center bg-red px-8 py-4 text-white transition hover:bg-red-deep"
+          class="eyebrow inline-flex items-center bg-royal px-8 py-4 text-white transition hover:bg-blue"
         >
           {t('event.ask')} →
         </a>

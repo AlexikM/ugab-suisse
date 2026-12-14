@@ -1,18 +1,20 @@
 /**
  * The seam between the site and wherever the Comité's editorial content lives.
  *
- * Everything an editor can change — events, past-event galleries, the Bureau —
- * reaches a page through this module and through nothing else. Pages do not
- * import `astro:content`, do not know that entries are Markdown files in git,
- * and do not each re-implement what a draft is or which officer comes first.
+ * Everything an editor can change — events, past-event galleries, the Bureau,
+ * three blocks of the site's own copy — reaches a page through this module and through nothing else. Pages do not
+ * import `astro:content`, do not know whether entries come from Sanity or from
+ * Markdown files in git, and do not each re-implement what a draft is or which
+ * officer comes first.
  *
  * Two reasons, in order of importance:
  *
- * 1. **The CMS is not settled.** ADR-0001 picks a git-backed editor (Sveltia)
- *    but leaves it conditional on one committee answer: must an editor log in
- *    with only an email address? If the answer is yes, content moves to a
- *    hosted platform. That swap should be one adapter — `EditorialSource`
- *    below — and not an edit to every page.
+ * 1. **The editor has changed once already, and may again.** ADR-0001 picked a
+ *    git-backed editor and left it conditional on one question: must an editor
+ *    log in with only an email address? The answer was yes, and on 2026-12-13
+ *    the content moved to Sanity. No page was edited for it: the entries still
+ *    arrive through `EditorialSource` below, fed by a different loader
+ *    (`src/lib/sanity.ts`). The next move should cost as little.
  * 2. **Editorial policy is a decision, not a detail.** Whether a draft is
  *    visible, whether a full room still shows a booking button, which office is
  *    listed first, what an officer's card shows when the Comité has not sent a
@@ -35,7 +37,17 @@
 // them on demand.
 import type { render } from 'astro:content';
 
-import { type BureauRole, bureauRoles, defaultLang, type Lang } from '../i18n/ui';
+import { committee } from '../i18n/legal';
+import {
+  type BureauRole,
+  bureauRoles,
+  contactEmail,
+  defaultLang,
+  inLang,
+  keyFigures,
+  type Lang,
+  sponsorshipTiers,
+} from '../i18n/ui';
 
 /** A value the Comité writes once per language. Adding a language adds a slot. */
 export type Localised<T> = Partial<Record<Lang, T>>;
@@ -79,6 +91,31 @@ export interface OfficerFields {
   bio?: Localised<string>;
 }
 
+/** A line of text written in French and, if the Comité wishes, in English. */
+export interface InBothLanguages {
+  fr?: string;
+  en?: string;
+}
+
+/** The sponsorship tiers, in the order the approved table lists them. */
+export const sponsorshipTierIds = ['bronze', 'silver', 'gold', 'platinum'] as const;
+export type SponsorshipTierId = (typeof sponsorshipTierIds)[number];
+
+/**
+ * The three editable blocks of site text exactly as stored. Every field is
+ * optional at every depth: an editor may fill in one line and publish.
+ */
+export interface SiteTextFields {
+  contact?: {
+    postalAddress?: string;
+    email?: string;
+    phone?: string;
+    registrationNumber?: string;
+  };
+  keyFigures?: ReadonlyArray<{ value?: InBothLanguages; label?: InBothLanguages }>;
+  sponsorshipAmounts?: Partial<Record<SponsorshipTierId, InBothLanguages>>;
+}
+
 export interface EventRecord {
   readonly id: string;
   readonly data: EventFields;
@@ -99,6 +136,12 @@ export interface OfficerRecord {
 export interface EditorialSource {
   events(): Promise<readonly EventRecord[]>;
   bureau(): Promise<readonly OfficerRecord[]>;
+  /**
+   * What the Comité has written over the site's own copy, or `null` when it
+   * has written nothing. Optional: a storage that cannot hold these blocks
+   * leaves it out, and the site prints the approved copy.
+   */
+  siteTexts?(): Promise<SiteTextFields | null>;
 }
 
 // ---------------------------------------------------------------------------
@@ -163,6 +206,32 @@ export interface Bureau {
   readonly isComplete: boolean;
 }
 
+/**
+ * The blocks of the site's own copy that an editor can change, complete: every
+ * field is either what the Comité wrote or what it approved, never a hole.
+ */
+export interface SiteTexts {
+  /**
+   * The Comité's coordinates, for the legal pages. `null` is "not supplied",
+   * and renders as a visible « à fournir » — see `committee` in
+   * `src/i18n/legal.ts`.
+   */
+  readonly contact: {
+    readonly postalAddress: string | null;
+    readonly email: string | null;
+    readonly phone: string | null;
+    readonly registrationNumber: string | null;
+  };
+  /** The address a visitor writes to: footer and contact page. Never empty. */
+  readonly publicEmail: string;
+  readonly keyFigures: ReadonlyArray<{ readonly value: string; readonly label: string }>;
+  readonly sponsorshipTiers: ReadonlyArray<{
+    readonly name: string;
+    readonly amount: string;
+    readonly benefits: string;
+  }>;
+}
+
 export interface EventQuery {
   /** What "past" is measured against. Defaults to now; tests pass a fixed date. */
   now?: Date;
@@ -221,8 +290,8 @@ export function paragraphs(text: string | undefined | null): string[] {
  * A letter, not a first character. Saying « never punctuation » while taking
  * whatever code point came first made that clause true only of spaces and
  * hyphens, which the split had already eaten: `(Jean) Dupont` gave `(D` and
- * `...` gave `.`. It is `\p{L}` rather than `[A-Za-z]` because the Bureau is
- * read in Armenian too, and `\w` would not match `Ա` any more than it matches
+ * `...` gave `.`. It is `\p{L}` rather than `[A-Za-z]` because a name may be
+ * written in Armenian script, and `\w` would not match `Ա` any more than it matches
  * `é`.
  *
  * A hyphen separates words the way a space does, so `Marie-Claire Aznavour`
@@ -253,6 +322,70 @@ export function initialsOf(name: string): string {
  */
 export function biographyOf(bio: Localised<string> | undefined, lang: Lang): string {
   return trimmed(bio?.[lang]) ?? trimmed(bio?.[defaultLang]) ?? '';
+}
+
+/**
+ * A line in the language of the page, otherwise in French, otherwise nothing.
+ * English is optional everywhere in these blocks.
+ */
+function lineIn(text: InBothLanguages | undefined, lang: Lang): string | null {
+  const asked = lang === 'en' ? trimmed(text?.en) : null;
+  return asked ?? trimmed(text?.fr);
+}
+
+/**
+ * Something a visitor's mail program can be handed. The Studio validates the
+ * field; this is for the address that got in some other way. A malformed one
+ * is dropped, and the site keeps the address it had.
+ */
+const mailable = (value: string | undefined): string | null => {
+  const address = trimmed(value);
+  return address !== null && /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(address)
+    ? address
+    : null;
+};
+
+/**
+ * The site's own copy, with whatever the Comité has written laid over it.
+ *
+ * **The rule is the same for every field: what was written, or what was
+ * approved.** An empty field, a figure with no caption, an amount in French
+ * only, a fiche never published — each prints the approved copy from
+ * `src/i18n/` for exactly the part that is missing. Nothing an editor does to
+ * these blocks can leave a hole on a page or stop the site from building.
+ *
+ * The key figures are replaced as a list, not line by line: four figures are
+ * one sentence about the association, and a list half the Comité's and half
+ * the approved one says something nobody wrote. A figure needs its number and
+ * its caption in French to count; if none does, the approved list stands.
+ */
+export function siteTextsFrom(fields: SiteTextFields | null | undefined, lang: Lang): SiteTexts {
+  const email = mailable(fields?.contact?.email);
+
+  // Counted in French whatever the page's language, so that the English home
+  // page never shows a figure the French one does not.
+  const figures = (fields?.keyFigures ?? []).flatMap((figure) => {
+    if (trimmed(figure.value?.fr) === null || trimmed(figure.label?.fr) === null) return [];
+    const value = lineIn(figure.value, lang);
+    const label = lineIn(figure.label, lang);
+    return value !== null && label !== null ? [{ value, label }] : [];
+  });
+
+  return {
+    contact: {
+      postalAddress: trimmed(fields?.contact?.postalAddress) ?? committee.postalAddress,
+      email: email ?? committee.email,
+      phone: trimmed(fields?.contact?.phone) ?? committee.phone,
+      registrationNumber:
+        trimmed(fields?.contact?.registrationNumber) ?? committee.registrationNumber,
+    },
+    publicEmail: email ?? contactEmail,
+    keyFigures: figures.length > 0 ? figures : inLang(keyFigures, lang),
+    sponsorshipTiers: inLang(sponsorshipTiers, lang).map((tier, index) => ({
+      ...tier,
+      amount: lineIn(fields?.sponsorshipAmounts?.[sponsorshipTierIds[index]], lang) ?? tier.amount,
+    })),
+  };
 }
 
 function toEvent(record: EventRecord, now: Date): EditorialEvent {
@@ -321,6 +454,8 @@ export interface EditorialContent {
   event(id: string, query?: EventQuery): Promise<EditorialEvent | null>;
   /** The Bureau, in the hierarchical order of the offices. */
   bureau(lang?: Lang): Promise<Bureau>;
+  /** The editable blocks of the site's own copy, complete, in one language. */
+  siteTexts(lang?: Lang): Promise<SiteTexts>;
 }
 
 export function createEditorialContent(source: EditorialSource): EditorialContent {
@@ -374,6 +509,10 @@ export function createEditorialContent(source: EditorialSource): EditorialConten
           officers.every((officer) => officer.portrait !== null && officer.hasBiography),
       };
     },
+
+    async siteTexts(lang = defaultLang) {
+      return siteTextsFrom(await source.siteTexts?.(), lang);
+    },
   };
 }
 
@@ -393,6 +532,12 @@ const roleRank = (role: BureauRole): number => {
  *
  * Replacing the CMS means replacing this object. Nothing above it changes.
  */
+/**
+ * Read once per build. Every page asks — the footer prints the address — and
+ * the answer cannot change while the site is being built.
+ */
+let siteTextsRead: Promise<SiteTextFields | null> | undefined;
+
 export const astroCollections: EditorialSource = {
   async events() {
     const { getCollection, render } = await import('astro:content');
@@ -409,6 +554,20 @@ export const astroCollections: EditorialSource = {
       id: entry.id,
       data: entry.data,
     }));
+  },
+
+  siteTexts() {
+    siteTextsRead ??= (async () => {
+      // Only a hosted editor fills this collection. Asking for it when the
+      // content is read from `src/content/` would be asking for an empty one,
+      // which Astro reports as a mistake on every page.
+      const source = typeof process === 'undefined' ? undefined : process.env.UGAB_EDITORIAL_SOURCE;
+      if (source !== 'sanity') return null;
+
+      const { getCollection } = await import('astro:content');
+      return (await getCollection('textes'))[0]?.data ?? null;
+    })();
+    return siteTextsRead;
   },
 };
 
