@@ -122,6 +122,35 @@ export const processors: Processor[] = [
     },
   },
   {
+    id: 'sanity',
+    name: {
+      fr: 'Sanity (Sanity US Inc., San Francisco, et Sanity AS, Oslo)',
+      en: 'Sanity (Sanity US Inc., San Francisco, and Sanity AS, Oslo)',
+    },
+    country: {
+      fr: 'États-Unis et Norvège ; infrastructure principale en Belgique, un traitement aux États-Unis restant possible',
+      en: 'United States and Norway; main infrastructure in Belgium, with processing in the United States remaining possible',
+    },
+    status: 'active',
+    // Read by the build, never by the visitor: the text is fetched and the
+    // photographs are copied into the site when it is published
+    // (src/lib/sanity.ts), so no page sends a browser to Sanity and the
+    // request audit has nothing to find.
+    hosts: [],
+    purpose: {
+      fr: "Outil d'édition du Comité : les annonces d'événements, la présentation du Bureau et quelques textes du site y sont rédigés avant d'être publiés ici. Votre navigateur ne s'y connecte jamais : le texte et les photographies sont copiés sur ce site au moment de sa publication.",
+      en: 'The Committee’s editing tool: event announcements, the presentation of the bureau and a few of the site’s texts are written there before being published here. Your browser never connects to it: the text and the photographs are copied onto this site when it is published.',
+    },
+    receives: {
+      fr: "Ce que le Comité y saisit : les noms, fonctions, biographies et portraits des membres du Bureau, les annonces d'événements, et l'adresse e-mail des personnes du Comité qui y ont un accès. Aucune donnée de visiteur, de donateur ni de participant.",
+      en: 'What the Committee enters there: the names, roles, biographies and portraits of the bureau members, the event announcements, and the email address of the Committee members who have access. No visitor, donor or attendee data.',
+    },
+    retention: {
+      fr: "Tant que la fiche existe dans l'outil. Une fiche supprimée en disparaît aussitôt, puis de ses sauvegardes selon les règles de Sanity, qui n'en publient pas la durée.",
+      en: 'For as long as the entry exists in the tool. A deleted entry leaves it at once, then its backups under Sanity’s own rules, which do not publish how long that takes.',
+    },
+  },
+  {
     id: 'payment',
     name: {
       fr: 'Prestataire de paiement suisse (RaiseNow SA ou Payrexx AG — non encore arrêté)',

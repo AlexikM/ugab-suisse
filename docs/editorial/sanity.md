@@ -147,12 +147,15 @@ These are the gap between a trial and a decision. None is hidden by a passing te
   is the text the Comité signed off, and the key figures and sponsorship amounts
   in it can be overwritten from the Studio without that file changing. If the
   trial is adopted, that file says which lines are now the Studio's.
-- **Sanity is not in the processor register.** It would hold the Bureau's names,
-  portraits and biographies, and the editors' email addresses. `src/i18n/legal.ts`,
-  the privacy policy and `tests/compliance/` change in the same commit as the
-  decision, not before. Sanity states its backend runs in an EU region
-  ([Sanity: security](https://www.sanity.io/security)); whether the free plan
-  lets a project choose its region was not established.
+- **Sanity is in the processor register since 2026-12-14**, as `active` with no
+  hostname: the build reads it, a visitor's browser never does. The entry says
+  what the pages Sanity publishes say and no more — the contracting company is
+  Sanity US Inc. or Sanity AS, the backend runs in Belgium, processing in the
+  United States is possible, and no backup retention period is published
+  ([security](https://www.sanity.io/security),
+  [DPA](https://www.sanity.io/legal/dpa), read that day). Which region this
+  project's content sits in was not established: Sanity describes it as set per
+  customer. The Comité has not been walked through the entry (checklist A2).
 - **The existing fiches are not migrated.** The five in `src/content/events/` are
   examples, and the Bureau is empty, so there is nothing real to move yet.
 - **Photographs inside the presentation text** are not offered in the Studio.
