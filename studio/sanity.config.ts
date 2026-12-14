@@ -14,7 +14,7 @@
 import { frFRLocale } from '@sanity/locale-fr-fr';
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
-
+import { openVisuals } from './actions/openVisuals';
 import { schemaTypes } from './schemaTypes';
 import { SITE_TEXTS_ID } from './schemaTypes/siteTexts';
 
@@ -51,9 +51,13 @@ export default defineConfig({
     // « Textes du site » is one fiche. It is not offered under « Créer », and
     // it cannot be duplicated or deleted: the site asks for that one document.
     newDocumentOptions: (options) => options.filter((option) => option.templateId !== 'siteTexts'),
-    actions: (actions, { schemaType }) =>
-      schemaType === 'siteTexts'
-        ? actions.filter(({ action }) => action !== 'duplicate' && action !== 'delete')
-        : actions,
+    actions: (actions, { schemaType }) => {
+      if (schemaType === 'siteTexts') {
+        return actions.filter(({ action }) => action !== 'duplicate' && action !== 'delete');
+      }
+      // An event gains « Affiche et visuels », which opens the page the site
+      // draws its poster and Instagram pictures on.
+      return schemaType === 'event' ? [...actions, openVisuals] : actions;
+    },
   },
 });
