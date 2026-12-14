@@ -7,17 +7,26 @@
  * the sitemap, but it is not a secret: everything on it is already on the
  * event's public page. It is unlisted because a visitor has no use for it.
  *
- * `?format=affiche`, `?format=post` or `?format=story` shows one picture alone,
- * which is the address to send somebody who needs exactly that one.
+ * The three formats follow one another down the page, each in the three
+ * designs the Comité chooses between, every picture with its own download
+ * button. `?format=affiche`, `?format=post` or `?format=story` shows one
+ * format alone, which is the address to send somebody who needs exactly that.
  *
  * The pictures are drawn in the browser by `src/lib/visuals.ts` from the same
- * fiche as the event page, so they cannot disagree with it.
+ * fiche as the event page, so they cannot disagree with it. The code on each
+ * leads to the event's own page; it is computed here, when the site is built.
  */
+import qrcode from 'qrcode-generator';
 import { eventDateFormat, languagePaths, localeRoute, routes } from '../../../../i18n/ui';
 import { type Lang, useTranslations, withBase } from '../../../../i18n/utils';
 import Layout from '../../../../layouts/Layout.astro';
 import { editorial } from '../../../../lib/content';
-import { type VisualContent, visualFormats } from '../../../../lib/visuals';
+import {
+  firstClause,
+  type VisualContent,
+  visualDesigns,
+  visualFormats,
+} from '../../../../lib/visuals';
 
 export async function getStaticPaths() {
   const events = await editorial.events();
@@ -58,26 +67,68 @@ const hour = eventDateFormat(event.lang, { hour: '2-digit', minute: '2-digit' })
   event.start,
 );
 
+const day = eventDateFormat(event.lang, { day: 'numeric' }).format(event.start);
+const month = eventDateFormat(event.lang, { month: 'long' }).format(event.start);
+// « 18:30 – 20:00 » when the fiche gives an end on the same day, else the start.
+const endsSameDay =
+  event.end !== null &&
+  eventDateFormat(event.lang, { dateStyle: 'short' }).format(event.end) ===
+    eventDateFormat(event.lang, { dateStyle: 'short' }).format(event.start);
+const until =
+  endsSameDay && event.end
+    ? eventDateFormat(event.lang, { hour: '2-digit', minute: '2-digit' }).format(event.end)
+    : null;
+const capitalised = (word: string) => word.charAt(0).toLocaleUpperCase(event.lang) + word.slice(1);
+
 const content: VisualContent = {
   organisation: ['UGAB', useTranslations(event.lang)('site.short')],
   when: `${weekday} ${date} · ${hour}`,
+  calendar: {
+    weekday: capitalised(weekday),
+    day,
+    month,
+    time: until ? `${hour} – ${until}` : hour,
+  },
   title: event.title,
+  // What the occasion is, in one line: the first clause of the summary, when it
+  // is short enough to be one. The fiche has no field of its own for it yet.
+  byline: firstClause(event.excerpt, 60),
   location: event.location,
   address: event.address,
   pricing: event.pricing,
   site: Astro.site ? Astro.site.host : '',
 };
 
+// The code leads to the event's page, in the language of the fiche. Without a
+// site address there is nowhere to lead, and the pictures are drawn without it.
+const eventPath = withBase(localeRoute(`${routes.events}/${event.id}`, event.lang));
+const eventUrl = Astro.site ? new URL(`${eventPath}/`, Astro.site).href : null;
+let code = '';
+if (eventUrl) {
+  const qr = qrcode(0, 'M');
+  qr.addData(eventUrl);
+  qr.make();
+  const count = qr.getModuleCount();
+  code = Array.from({ length: count }, (_, row) =>
+    Array.from({ length: count }, (_, column) => (qr.isDark(row, column) ? '1' : '0')).join(''),
+  ).join('/');
+}
+
 const copy = {
   fr: {
     title: 'Affiche et visuels',
-    lead: "Trois images dessinées à partir de la fiche de l'événement. Pour changer un texte ou la photographie, modifiez la fiche : les images suivent.",
+    lead: "Trois affiches dessinées à partir de la fiche de l'événement, chacune en trois formats. Choisissez celle qui vous plaît et téléchargez-la. Pour changer un texte ou la photographie, modifiez la fiche : les images suivent.",
     back: "Revenir à la page de l'événement",
     download: "Télécharger l'image (PNG)",
     preparing: 'Préparation des images…',
     failed:
       "Les images n'ont pas pu être dessinées. Rechargez la page ; si cela persiste, prévenez le webmaster.",
     only: 'Voir les trois formats',
+    designs: {
+      'deux-tons': { name: 'Deux tons', use: 'La photo en bleu, sur toute la page.' },
+      rond: { name: 'Photo ronde', use: 'Fond clair, la date en grand.' },
+      bandeau: { name: 'Bandeau', use: 'Fond clair, la photo entière en couleurs.' },
+    },
     formats: {
       affiche: { name: 'Affiche A4', use: 'À imprimer, ou à joindre à un courriel.' },
       post: { name: 'Publication Instagram', use: 'Format portrait 4:5, pour le fil.' },
@@ -86,13 +137,18 @@ const copy = {
   },
   en: {
     title: 'Poster and pictures',
-    lead: 'Three pictures drawn from the event’s entry. To change a text or the photograph, edit the entry: the pictures follow.',
+    lead: 'Three posters drawn from the event’s entry, each in three formats. Choose the one you like and download it. To change a text or the photograph, edit the entry: the pictures follow.',
     back: 'Back to the event page',
     download: 'Download the picture (PNG)',
     preparing: 'Preparing the pictures…',
     failed:
       'The pictures could not be drawn. Reload the page; if it keeps happening, tell the webmaster.',
     only: 'See all three formats',
+    designs: {
+      'deux-tons': { name: 'Two tones', use: 'The photograph in blue, across the page.' },
+      rond: { name: 'Round photograph', use: 'Light ground, the date very large.' },
+      bandeau: { name: 'Banner', use: 'Light ground, the whole photograph in colour.' },
+    },
     formats: {
       affiche: { name: 'A4 poster', use: 'To print, or to attach to an email.' },
       post: { name: 'Instagram post', use: 'Portrait 4:5, for the feed.' },
@@ -106,6 +162,7 @@ const formats = Object.entries(visualFormats).map(([id, format]) => ({
   ...format,
   ...copy.formats[id as keyof typeof visualFormats],
 }));
+const designs = visualDesigns.map((id) => ({ id, ...copy.designs[id] }));
 const here = withBase(localeRoute(`${routes.events}/${event.id}/visuels`, lang));
 ---
 
@@ -130,7 +187,8 @@ const here = withBase(localeRoute(`${routes.events}/${event.id}/visuels`, lang))
     data-visuals
     data-content={JSON.stringify(content)}
     data-photograph={event.cover ? withBase(event.cover) : ''}
-    data-mark={withBase('/favicon.svg')}
+    data-logo={withBase('/logo.png')}
+    data-code={code}
     data-file={`ugab-${event.id}`}
   >
     <div class="mx-auto max-w-page px-6">
@@ -142,30 +200,36 @@ const here = withBase(localeRoute(`${routes.events}/${event.id}/visuels`, lang))
         <a href={here} class="text-navy underline">{copy.only}</a>
       </p>
 
-      <div class="grid gap-12 lg:grid-cols-3">
-        {formats.map((format) => (
-          <figure data-visual={format.id} class="flex flex-col">
-            <figcaption class="mb-4">
-              <h2 class="font-display text-display-sm">
-                <a href={`${here}?format=${format.id}`} class="hover:text-blue">{format.name}</a>
-              </h2>
-              <p class="text-sm text-ink-muted">
-                {format.use} {format.width} × {format.height} px
-              </p>
-            </figcaption>
-            <canvas
-              width={format.width}
-              height={format.height}
-              class="h-auto w-full border border-line bg-paper-soft"
-              role="img"
-              aria-label={`${format.name} — ${event.title}, ${content.when}, ${event.location}`}
-            ></canvas>
-            <button type="button" data-visual-download disabled class="eyebrow mt-4 inline-flex items-center self-start bg-royal px-6 py-3 text-white transition hover:bg-blue disabled:opacity-60">
-              {copy.download}
-            </button>
-          </figure>
-        ))}
-      </div>
+      {formats.map((format) => (
+        <div data-visuals-group={format.id} class="mb-section last:mb-0">
+          <h2 class="font-display text-display-sm">
+            <a href={`${here}?format=${format.id}`} class="hover:text-blue">{format.name}</a>
+          </h2>
+          <p class="mb-8 text-sm text-ink-muted">
+            {format.use} {format.width} × {format.height} px
+          </p>
+          <div class="grid gap-12 lg:grid-cols-3">
+            {designs.map((design) => (
+              <figure data-visual={format.id} data-design={design.id} class="flex flex-col">
+                <figcaption class="mb-4">
+                  <h3 class="font-display text-xl">{design.name}</h3>
+                  <p class="text-sm text-ink-muted">{design.use}</p>
+                </figcaption>
+                <canvas
+                  width={format.width}
+                  height={format.height}
+                  class="h-auto w-full border border-line bg-paper-soft"
+                  role="img"
+                  aria-label={`${format.name}, ${design.name} — ${event.title}, ${content.when}, ${event.location}`}
+                ></canvas>
+                <button type="button" data-visual-download disabled class="eyebrow mt-4 inline-flex items-center self-start bg-royal px-6 py-3 text-white transition hover:bg-blue disabled:opacity-60">
+                  {copy.download}
+                </button>
+              </figure>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   </section>
 </Layout>
@@ -175,6 +239,7 @@ const here = withBase(localeRoute(`${routes.events}/${event.id}/visuels`, lang))
     drawVisual,
     isVisualFormat,
     type VisualContent,
+    type VisualDesign,
     type VisualFormat,
   } from '../../../../lib/visuals';
 
@@ -190,7 +255,7 @@ const here = withBase(localeRoute(`${routes.events}/${event.id}/visuels`, lang))
       image.src = src;
     });
 
-  async function draw(section: HTMLElement) {
+  async function prepare(section: HTMLElement) {
     const content = JSON.parse(section.dataset.content ?? '{}') as VisualContent;
 
     // The colours and typefaces are the site's own, read from the stylesheet
@@ -203,10 +268,13 @@ const here = withBase(localeRoute(`${routes.events}/${event.id}/visuels`, lang))
       return value;
     };
     const palette = {
-      ground: token('--color-navy-deep'),
-      groundSoft: token('--color-navy'),
-      text: token('--color-white'),
-      accent: token('--color-gold-light'),
+      paper: token('--color-paper'),
+      ink: token('--color-navy-deep'),
+      navy: token('--color-navy'),
+      light: token('--color-azure'),
+      soft: token('--color-ink-soft'),
+      line: token('--color-line-strong'),
+      white: token('--color-white'),
     };
     const fonts = { display: token('--font-display'), body: token('--font-sans') };
 
@@ -214,58 +282,84 @@ const here = withBase(localeRoute(`${routes.events}/${event.id}/visuels`, lang))
     // falls back silently to the system one otherwise.
     await Promise.all(
       [`700 40px ${fonts.display}`, `600 40px ${fonts.display}`, `700 40px ${fonts.body}`, `400 40px ${fonts.body}`].map(
-        (face) => document.fonts.load(face, content.title),
+        (face) => document.fonts.load(face, `${content.title} ${content.organisation[1].toUpperCase()}`),
       ),
     );
 
-    const [mark, photograph] = await Promise.all([
-      load(section.dataset.mark),
+    const [logo, photograph] = await Promise.all([
+      load(section.dataset.logo),
       load(section.dataset.photograph),
     ]);
+    const code = section.dataset.code
+      ? section.dataset.code.split('/').map((row) => [...row].map((module) => module === '1'))
+      : null;
 
-    for (const figure of section.querySelectorAll<HTMLElement>('[data-visual]')) {
-      const format = figure.dataset.visual as VisualFormat;
-      const canvas = figure.querySelector('canvas');
-      const ctx = canvas?.getContext('2d');
-      const button = figure.querySelector<HTMLButtonElement>('[data-visual-download]');
-      if (!canvas || !ctx || !button) continue;
+    /** Draws the three designs of one format, once. */
+    return (group: HTMLElement) => {
+      const format = group.dataset.visualsGroup as VisualFormat;
+      for (const figure of group.querySelectorAll<HTMLElement>('[data-visual]')) {
+        if (figure.dataset.visualState === 'ready') continue;
+        const design = figure.dataset.design as VisualDesign;
+        const canvas = figure.querySelector('canvas');
+        const ctx = canvas?.getContext('2d');
+        const button = figure.querySelector<HTMLButtonElement>('[data-visual-download]');
+        if (!canvas || !ctx || !button) continue;
 
-      drawVisual(ctx, format, content, { mark, photograph }, palette, fonts);
-      figure.dataset.visualState = 'ready';
+        drawVisual(ctx, design, format, content, { logo, photograph, code }, palette, fonts);
+        figure.dataset.visualState = 'ready';
 
-      button.disabled = false;
-      button.addEventListener('click', () => {
-        canvas.toBlob((blob) => {
-          if (!blob) return;
-          const link = document.createElement('a');
-          link.href = URL.createObjectURL(blob);
-          link.download = `${section.dataset.file}-${format}.png`;
-          link.click();
-          URL.revokeObjectURL(link.href);
-        }, 'image/png');
-      });
-    }
+        button.disabled = false;
+        button.addEventListener('click', () => {
+          canvas.toBlob((blob) => {
+            if (!blob) return;
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${section.dataset.file}-${design}-${format}.png`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+          }, 'image/png');
+        });
+      }
+    };
   }
 
   if (root) {
-    // `?format=post` shows that picture alone.
+    // `?format=post` shows that format alone.
     const wanted = new URLSearchParams(location.search).get('format');
+    const groups = [...root.querySelectorAll<HTMLElement>('[data-visuals-group]')];
     if (isVisualFormat(wanted)) {
-      for (const figure of root.querySelectorAll<HTMLElement>('[data-visual]')) {
-        figure.hidden = figure.dataset.visual !== wanted;
-      }
+      for (const group of groups) group.hidden = group.dataset.visualsGroup !== wanted;
       root.querySelector<HTMLElement>('[data-visuals-all]')?.removeAttribute('hidden');
     }
 
     const status = root.querySelector<HTMLElement>('[data-visuals-status]');
-    draw(root)
-      .then(() => {
+    const failed = (error: unknown) => {
+      console.error(error);
+      if (status) status.hidden = true;
+      root.querySelector<HTMLElement>('[data-visuals-failed]')?.removeAttribute('hidden');
+    };
+    prepare(root)
+      .then((drawGroup) => {
         if (status) status.hidden = true;
+        // A format is drawn as it comes near the screen: nine pictures, three
+        // of them at print size, are more than a telephone holds at once if
+        // nobody scrolls down to them.
+        const near = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              near.unobserve(entry.target);
+              try {
+                drawGroup(entry.target as HTMLElement);
+              } catch (error) {
+                failed(error);
+              }
+            }
+          },
+          { rootMargin: '600px 0px' },
+        );
+        for (const group of groups) if (!group.hidden) near.observe(group);
       })
-      .catch((error) => {
-        console.error(error);
-        if (status) status.hidden = true;
-        root.querySelector<HTMLElement>('[data-visuals-failed]')?.removeAttribute('hidden');
-      });
+      .catch(failed);
   }
 </script>

@@ -100,6 +100,10 @@ test('every published event has its poster page, which no visitor is led to', ()
   for (const format of ['affiche', 'post', 'story']) {
     assert.match(visuals, new RegExp(`data-visual="${format}"`), `no ${format} on the poster page`);
   }
+  for (const design of ['deux-tons', 'rond', 'bandeau']) {
+    assert.match(visuals, new RegExp(`data-design="${design}"`), `no ${design} on the poster page`);
+  }
+  assert.match(visuals, /data-code="[01/]{400,}"/, 'each picture carries a code to the event page');
   assert.match(visuals, /Gala saisi dans Sanity/, 'the pictures are drawn from the fiche');
   assert.match(visuals, new RegExp(`/uploads/sanity/${PHOTO_HASH}\\.jpg`));
   assert.match(

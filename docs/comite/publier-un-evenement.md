@@ -107,25 +107,44 @@ fois qu'il l'a fait.
 
 ## L'affiche et les images Instagram
 
-Vous n'avez rien à dessiner. Le site fabrique trois images à partir de la
-fiche : une **affiche A4**, une **publication Instagram** et une **story**.
-Elles reprennent le titre, la date et l'heure, le lieu, les tarifs et la photo
-principale — ce qui est écrit sur l'affiche est donc toujours ce qui est écrit
-sur le site.
+Vous n'avez rien à dessiner. Le site fabrique les images à partir de la
+fiche, en **trois affiches** au choix :
 
-1. Dans la fiche de l'événement, ouvrez le menu à côté de « Publier » (la
-   flèche) et choisissez **Affiche et visuels**. La page s'ouvre dans un nouvel
-   onglet.
-2. Sous chaque image, cliquez sur **Télécharger l'image (PNG)**.
-3. Imprimez l'affiche, ou publiez les images depuis votre téléphone.
+- **Deux tons** : la photo en bleu, sur toute la page ;
+- **Photo ronde** : fond clair, la date en grand, la photo dans un rond ;
+- **Bandeau** : fond clair, la photo entière en couleurs.
+
+Chacune existe en trois formats : **affiche A4**, **publication Instagram** et
+**story**. Elles reprennent le titre, la date, l'heure, le lieu et le tarif de
+la fiche, ce qui est écrit sur l'affiche est donc toujours ce qui est écrit
+sur le site. Un code QR mène à la page de l'événement.
+
+1. Ouvrez l'annonce **publiée** dans le Studio, ouvrez le menu (les trois points
+   à côté de **Publier**) et choisissez **Affiche et visuels**. La page s'ouvre
+   dans un nouvel onglet.
+2. Les trois formats se suivent sur la page : **Affiche A4**, **Publication
+   Instagram**, **Story Instagram**. Sous l'affiche qui vous plaît, cliquez
+   sur **Télécharger l'image (PNG)**.
+3. Imprimez l'affiche, ou publiez l'image depuis votre téléphone.
 
 L'adresse de cette page est celle de l'annonce, suivie de `/visuels/`. Elle
-n'est indiquée nulle part sur le site et les moteurs de recherche ne la
+n'est liée depuis aucune page publique et les moteurs de recherche ne la
 référencent pas, mais elle ne contient rien de secret.
 
 **Pour corriger une image, corrigez la fiche**, publiez, et attendez la mise à
-jour du site : les trois images suivent. Un titre très long est réduit, puis
-coupé au-delà de quatre lignes — sur une affiche, un titre court se lit mieux.
+jour du site : les images suivent. Ce que l'affiche tire de la fiche :
+
+- **Le titre.** S'il contient un « ? », un « ! », un « : » ou un tiret entre
+  deux mots, la première partie est écrite en grand et la suite dessous. Un
+  titre très long est réduit, puis coupé : un titre court se lit mieux.
+- **La ligne sous le titre** est le début du résumé, jusqu'à la première
+  virgule ou au premier point, s'il tient en soixante caractères. Commencez
+  donc le résumé par ce qu'est l'événement : « Rencontre littéraire avec… ».
+- **L'heure de fin**, si la fiche en donne une le même jour.
+- **L'adresse et le tarif**, à la suite du lieu. Sans adresse dans la fiche,
+  l'affiche n'en porte pas.
+- **La photo** est recadrée sur son centre : placez-y le sujet. Seule
+  l'affiche « Bandeau » la montre presque entière.
 
 **« Affiche et visuels » est grisé** tant que l'annonce n'est pas publiée : les
 images sont dessinées à partir de la fiche publiée.

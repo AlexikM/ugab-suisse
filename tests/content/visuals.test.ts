@@ -3,10 +3,16 @@ import { describe, expect, it } from 'vitest';
 import {
   clampLines,
   coverCrop,
+  firstClause,
+  fitLine,
   fitTitle,
   isVisualFormat,
+  placeRuns,
+  splitTitle,
+  visualDesigns,
   visualFormats,
   wrapLines,
+  wrapRuns,
 } from '../../src/lib/visuals';
 
 /**
@@ -62,6 +68,19 @@ describe('the size of a title', () => {
   });
 });
 
+describe('a line that is never broken', () => {
+  it('is set at the largest size that holds in the width', () => {
+    const measureAt = (size: number) => (text: string) => text.length * size;
+    expect(fitLine('septembre 2026', 300, [30, 24, 18], measureAt)).toBe(18);
+    expect(fitLine('mai 2026', 300, [30, 24, 18], measureAt)).toBe(30);
+  });
+
+  it('is set at the smallest size when none holds', () => {
+    const measureAt = (size: number) => (text: string) => text.length * size;
+    expect(fitLine('septembre 2026', 100, [30, 24, 18], measureAt)).toBe(18);
+  });
+});
+
 describe('the photograph', () => {
   it('fills its box without being stretched', () => {
     // A landscape picture in a square box: the sides are cut, evenly.
@@ -85,5 +104,88 @@ describe('the formats', () => {
     expect(isVisualFormat('post')).toBe(true);
     expect(isVisualFormat('banner')).toBe(false);
     expect(isVisualFormat(null)).toBe(false);
+  });
+});
+
+describe('the designs', () => {
+  it('are the three the Comité chooses between', () => {
+    expect(visualDesigns).toEqual(['deux-tons', 'rond', 'bandeau']);
+  });
+});
+
+describe('a title in two voices', () => {
+  it('is cut after the question it opens with', () => {
+    expect(splitTitle('Qui sommes-nous ? Escales d’une identité en mouvement')).toEqual({
+      head: 'Qui sommes-nous ?',
+      tail: 'Escales d’une identité en mouvement',
+    });
+  });
+
+  it('is cut at a colon or a dash between words, which is not kept', () => {
+    expect(splitTitle('Gala annuel : une soirée pour l’Arménie')).toEqual({
+      head: 'Gala annuel',
+      tail: 'une soirée pour l’Arménie',
+    });
+    expect(splitTitle('Concert — Komitas et ses héritiers').head).toBe('Concert');
+  });
+
+  it('stays whole when nothing divides it, a hyphen inside a word included', () => {
+    expect(splitTitle('Gala de bienfaisance')).toEqual({
+      head: 'Gala de bienfaisance',
+      tail: null,
+    });
+    expect(splitTitle('Rendez-vous de 18:30').tail).toBeNull();
+  });
+});
+
+describe('the line under the title', () => {
+  it('is the first clause of the summary', () => {
+    expect(
+      firstClause('Rencontre littéraire avec Tigran Yégavian, enseignant et essayiste.', 60),
+    ).toBe('Rencontre littéraire avec Tigran Yégavian');
+  });
+
+  it('is left out when that clause is too long to be one line', () => {
+    expect(
+      firstClause('Une très longue phrase sans la moindre virgule pour la couper', 30),
+    ).toBeNull();
+    expect(firstClause('', 30)).toBeNull();
+  });
+});
+
+describe('the place, the address and the price', () => {
+  it('are one sentence, the place in bold, with no doubled full stop', () => {
+    expect(
+      placeRuns({
+        location: 'Société de Lecture',
+        address: 'Grand-Rue 11, Genève.',
+        pricing: 'Entrée libre',
+      }),
+    ).toEqual([
+      { text: 'Société de Lecture', bold: true },
+      { text: ', Grand-Rue 11, Genève. Entrée libre.', bold: false },
+    ]);
+    // A place alone is a name, not a sentence.
+    expect(placeRuns({ location: 'Victoria Hall', address: null, pricing: null })).toEqual([
+      { text: 'Victoria Hall', bold: true },
+    ]);
+  });
+
+  it('break between words, the comma staying with the name it follows', () => {
+    const lines = wrapRuns(
+      placeRuns({ location: 'Société de Lecture', address: 'Grand-Rue 11', pricing: null }),
+      190,
+      (text) => text.length * 10,
+    );
+    const words = (line: (typeof lines)[number]) =>
+      line.map((word) => word.map((part) => part.text).join(''));
+    expect(lines.map(words)).toEqual([
+      ['Société', 'de', 'Lecture,'],
+      ['Grand-Rue', '11.'],
+    ]);
+    expect(lines[0][2]).toEqual([
+      { text: 'Lecture', bold: true },
+      { text: ',', bold: false },
+    ]);
   });
 });
