@@ -32,7 +32,7 @@ function pages(dir = DIST, found: Array<{ route: string; html: string }> = []) {
 const all = pages();
 
 /**
- * Redirect stubs are not pages, and `/admin` is the editors' shell.
+ * Redirect stubs are not pages.
  *
  * The legal pages used to be excluded here as "French-only by design". They are
  * not any more: they have an address in both languages, exactly like every
@@ -40,10 +40,7 @@ const all = pages();
  * below now applies to them too, which is the point of removing the exclusion
  * rather than adding a second list.
  */
-const localised = all.filter(
-  ({ route, html }) =>
-    !/<meta[^>]+http-equiv=["']?refresh/i.test(html) && !route.startsWith('/admin'),
-);
+const localised = all.filter(({ html }) => !/<meta[^>]+http-equiv=["']?refresh/i.test(html));
 
 describe('the build produces pages at all', () => {
   it('found index pages to assert against', () => {

@@ -1,9 +1,9 @@
 /**
  * The fiche événement, as the Comité fills it in.
  *
- * The fields are in the order of the event page itself, top to bottom, and
- * their labels and help texts are the ones the Sveltia back-office carried
- * (`public/admin/config.yml`): an editor who knew the one finds the other.
+ * The fields are in the order of the event page itself, top to bottom. Their
+ * labels and help texts are in French and addressed to the person filling them
+ * in: this file is the only place they are written.
  *
  * Two rules, both held by `tests/content/sanity.test.ts`:
  *

@@ -8,29 +8,38 @@ describes the mechanism underneath and what is still missing from it.*
 
 | The editor sees | Stored as | Who can see the announcement |
 | --- | --- | --- |
-| **Brouillon** | `draft: true` | Whoever is logged into `/admin/` |
-| **En relecture** | `draft: true` | Whoever has the préproduction password |
-| **Publiée** | `draft: false` | Everyone |
+| **Brouillon** | A Sanity draft: « Publier » has never been pressed | Whoever is signed in to the Studio |
+| **En relecture** | The same draft | A second editor, in the Studio; and whoever has the préproduction password, on staging |
+| **Publiée** | A published document | Everyone, from the next release |
 
-Two of them are the same stored value. That is the design, not a shortcut:
+Two of them are the same stored thing. That is the design, not a shortcut:
 relecture is not a state an entry is *in*, it is a place an entry is *read* —
-the same draft, on the real page, at its real address, by a second person. An
-announcement carrying real names, a real venue and a real price is worth reading
-as a page rather than as a form.
+the same draft, by a second person, in the Studio or on the real page at its
+real address. An announcement carrying real names, a real venue and a real price
+is worth reading as a page rather than as a form.
 
 The alternative — a third value, `statut: brouillon | à relire | publié` — was
-rejected. It adds a field the site would have to honour, a migration for every
-existing entry, and a state whose only effect is to tell another human something
-they were told in a message anyway. PRD 4 puts multi-step approval out of scope
-in as many words.
+rejected. It adds a field the site would have to honour and a state whose only
+effect is to tell another human something they were told in a message anyway.
+PRD 4 puts multi-step approval out of scope in as many words.
+
+There is no « Brouillon » checkbox to forget. The git-backed editor the site
+used to serve had one; in the Studio a fiche is a draft until « Publier » is
+pressed, and Sanity does not hand a draft to a request that is not signed in.
+So a production build, which is anonymous, cannot publish one even by mistake.
+
+**A published fiche that is being edited is two documents**: the published one,
+which stays on the site as it is, and a draft of the changes beside it. A
+staging build shows the changes; the announcement does not become a draft
+again. `resolveDrafts()` in `src/lib/sanity.ts` is where that is decided.
 
 ## What decides it
 
 One flag, read in one place:
 
 ```
-entry frontmatter   draft: true
-        │
+the entry           draft: true    ← never published in the Studio
+        │                            (or `draft: true` in a Markdown fixture)
         ▼
 src/lib/content.ts  draftsVisibleByDefault()  ← UGAB_SHOW_DRAFTS
         │
@@ -39,7 +48,11 @@ every page          asks the boundary; has no opinion of its own
 ```
 
 `UGAB_SHOW_DRAFTS` is set by the deploy, per environment — `true` for staging,
-`false` for production, in `.github/workflows/deploy.yml`. Nothing in
+`false` for production, in `.github/workflows/deploy.yml`. Reading Sanity, the
+flag is not enough on its own: drafts are only served to a signed-in request,
+so the staging build also carries a read-only token (`SANITY_READ_TOKEN`), and
+a build asked for drafts without one stops rather than quietly publishing
+without them. Nothing in
 `src/pages/` mentions drafts, and nothing should: a page that grew its own
 opinion would be a second mechanism drifting away from the first, which is the
 failure `PUBLIC_SITE_INDEXABLE` is documented against in
@@ -51,34 +64,31 @@ To see a staging build locally:
 UGAB_SHOW_DRAFTS=1 npm run build && npm run preview
 ```
 
-`tests/content/publication.test.mjs` builds the site both ways and asserts the
-difference is exactly one announcement, then reads the workflow files to check
-that staging is told and production is not.
+`tests/content/publication.test.mjs` builds the site both ways, from a Markdown
+fixture carrying `draft: true`, and asserts the difference is exactly one
+announcement, then reads the workflow files to check that staging is told and
+production is not. `tests/content/sanity.test.ts` and
+`tests/content/sanity-build.test.mjs` hold the same two outcomes for a build
+that reads Sanity.
 
-## Where the review step happens — and does not, yet
+## Where the review step happens
 
-**Staging does not exist.** There is no hosting, no domain and no `staging`
-branch: the ordered list of what a human has to do is
-[`../infrastructure-setup.md`](../infrastructure-setup.md), and the pipeline that
-will use it is [`../deploy-pipeline.md`](../deploy-pipeline.md). Until then the
-review step happens in the editing interface, between two people looking at the
-same form, and the site knows nothing about it.
+**In the Studio, first.** Every editor sees every draft, so a second person
+opens the fiche and reads it. That needs nothing but a second invited editor,
+and it is what the Comité's guide tells them to do.
 
-This is written down rather than left implicit because the gap is invisible from
-inside the back-office: the interface behaves identically whether or not a
-préproduction site exists, and the flag is already honoured by every build.
+**On staging, as a page.** A staging release shows drafts at their real
+addresses, behind the préproduction password. Whether staging is configured is
+a matter of hosting, not of this mechanism: the ordered list is
+[`../infrastructure-setup.md`](../infrastructure-setup.md), and the pipeline is
+[`../deploy-pipeline.md`](../deploy-pipeline.md). The flag is honoured by every
+build either way.
 
-When PRD 1 ([#1](https://github.com/AlexikM/ugab-suisse/issues/1)) lands, three
-things change and nothing else does:
-
-- [ ] The `staging` branch exists and publishes. Drafts appear there and nowhere else.
-- [ ] `public/admin/config.yml`: set `site_url` to the staging address, add
-      `preview_path` to the collections, and turn `show_preview_links` back on.
-      An editor then reaches the page from the entry, which is what makes the
-      review step one click instead of an instruction.
-- [ ] The hint under **Brouillon** in that same file loses its last sentence —
-      *« Le site de préproduction n'existe pas encore »* — and the French guide
-      gains the address.
+**Neither is immediate.** Pressing « Publier » changes Sanity and nothing else:
+the site is static, and an announcement reaches it at the next release, which
+the webmaster starts. The same goes for a draft reaching staging. This is the
+first line of « What is not done » in [`sanity.md`](sanity.md), and the Comité's
+guide says it in as many words.
 
 ## History and rollback, as they actually work
 
@@ -86,28 +96,26 @@ Two different things get confused under one word, so they are separated here.
 
 ### The content
 
-Every save is a commit, with a French message — `Modification de « … » dans
-events`. Nothing an editor does is destructive, including deleting an entry: the
-file leaves the working tree and stays in the history.
+The content is in Sanity, not in git, and so is its history. A fiche saves
+itself as it is typed, as a draft. The Studio keeps the history of each fiche,
+shows who changed what, and restores an earlier version from the fiche itself.
 
-The entry sidebar has a **History** panel listing that entry's changes. It reads
-them from the repository through the backend, so it needs the editor to be
-signed in and the repository reachable.
+Two limits, and the Comité's guide carries both:
 
-**There is no "restore this version" button.** What the interface calls *Revert
-Changes* discards edits that have not been saved yet — the unsaved form, not a
-published version. Putting back the way an announcement read last Tuesday is a
-git operation, and it goes to the webmaster. The runbook entry for it is
-[`../comite/en-cas-de-probleme.md`](../comite/en-cas-de-probleme.md).
+- **The history is short.** How far back it goes depends on the Sanity plan,
+  and on the free plan the project is on it is a matter of days. An error is
+  corrected within the week, not six months later.
+- **A deleted fiche is not restored from the interface.** Deleting is for an
+  announcement that should never have existed; a past event stays published and
+  joins the archive on its own.
 
-So the honest sentence, and the one the French guide should carry, is *nothing
-is lost and any version can be restored* — not *you can restore it yourself*.
+Nothing in this repository is a copy of what the Comité wrote. The safeguard
+against losing it is an export of the dataset, which nothing takes on a
+schedule today.
 
-> Neither the History panel nor the commit messages have been exercised against
-> a real repository: the back-office has never been signed into, because there
-> is no domain and no editor account (#44). Both belong in the twenty-minute
-> walkthrough PRD 4 asks for at setup, and the walkthrough is where they get
-> confirmed rather than assumed.
+> The history panel and the restore have not been exercised by this project
+> against the real dataset. Both belong in the walkthrough PRD 4 asks for at
+> setup, and the walkthrough is where they get confirmed rather than assumed.
 
 ### The site
 
@@ -123,7 +131,7 @@ Reverting an announcement is a content change and publishes like any other.
 
 | | Blocked on |
 | --- | --- |
-| A préproduction site to review a draft on | PRD 1 — hosting, domain, `staging` branch |
-| Preview links from an entry to its page | The same: they need `site_url` |
-| A second person who can sign in to review | #44 — editor accounts, and the login question |
-| The History panel confirmed against a real repository | The setup walkthrough |
+| A release that starts when « Publier » is pressed | A Sanity webhook that starts `publish.yml` — see [`sanity.md`](sanity.md) |
+| A link from a draft fiche to its page on staging | The same, and a staging address to point at |
+| An export of the dataset taken on a schedule | Nobody has set one up |
+| The history and the restore confirmed against the real dataset | The setup walkthrough |

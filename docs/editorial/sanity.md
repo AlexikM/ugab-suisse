@@ -1,26 +1,32 @@
-# The Sanity back-office — a trial beside the current one
+# The Comité's editing interface, on Sanity
 
-**Status: trial.** Nothing here is live and nothing has been removed. The site
-still reads `src/content/` and the Comité's back-office is still `/admin/`,
-exactly as [ADR-0001](../adr/0001-static-site-with-rented-payment-services.md)
-describes. This document covers what was added so the other answer to the
-ADR's open question — *must an editor log in with only an email address?* — can
-be tried for real before it is decided. The case for it is issue #103.
+**Status: adopted.** The Comité edits in Sanity's Studio, at
+`https://ugab-suisse.sanity.studio`, and signs in with an email address or a
+Google account. Decided by the webmaster on 2026-12-13
+([ADR-0004](../adr/0004-the-comite-edits-in-sanity.md)); it answers the question
+[ADR-0001](../adr/0001-static-site-with-rented-payment-services.md) left open —
+*must an editor log in with only an email address?* — with a yes. The case for
+it is issue #103.
 
-## What it changes for the Comité
+It is the only editing interface. The git-backed editor the site used to serve
+at `/admin/` (Sveltia CMS, which asked each editor for a GitHub account and an
+access token) was removed on 2026-12-14, with its vendored bundle and the tests
+that existed for it. `tests/content/preview.test.mjs` fails if anything is
+published at that address again.
 
-| | Today (`/admin/`, Sveltia) | Trial (Sanity Studio) |
-| --- | --- | --- |
-| Signing in | A GitHub account and an access token per editor | An email address or a Google account |
-| Adding or removing an editor | GitHub organisation membership | Invite or remove by email, per person |
-| A draft | The « Brouillon » checkbox | A fiche is a draft until « Publier » is pressed |
-| Where the content lives | Markdown files in this repository | Sanity's Content Lake, exportable |
-| What can be edited | Events, photographs, the Bureau | The same, and three blocks of the site's own text |
+## What the Comité has
 
-The last row is deliberate. The Studio has two kinds of fiche with the same
-fields, labels and help texts as `public/admin/config.yml`, and one fiche,
-« Textes du site ». No page builder, no navigation, no legal pages: the boundary
-drawn in [README.md](README.md) holds.
+| | |
+| --- | --- |
+| Signing in | An email address or a Google account |
+| Adding or removing an editor | Invite or remove by email, per person |
+| A draft | A fiche is a draft until « Publier » is pressed |
+| Where the content lives | Sanity's Content Lake, exportable |
+| What can be edited | Events, photographs, the Bureau, and three blocks of the site's own text |
+
+The Studio has two kinds of fiche, « Événements » and « Bureau du Comité », and
+one fiche, « Textes du site ». No page builder, no navigation, no legal pages:
+the boundary drawn in [README.md](README.md) holds.
 
 ## « Textes du site »
 
@@ -45,8 +51,9 @@ fiche, a fiche never published, a figure with no caption, an amount in French
 only, an e-mail address that is not one. An English field left empty shows the
 French.
 
-Read from `src/content/`, none of this applies: the collection is empty and the
-site prints the approved copy throughout.
+Read from `src/content/` — the tests, a build with nothing configured — none of
+this applies: the collection is empty and the site prints the approved copy
+throughout.
 
 ## How it works
 
@@ -56,16 +63,20 @@ Comité → Sanity Studio → Sanity          (editing, signed in)
    build ── three queries ─┘             (anonymous, published content only)
      │
      ├─ photographs copied into public/uploads/sanity/
-     └─ the same collections, schema and pages as before, and one more
-        collection (`textes`) for the site texts
+     └─ three collections (`events`, `bureau`, `textes`), one schema, the pages
 ```
 
 - **The switch** is one environment variable, read in `src/content.config.ts`:
-  `UGAB_EDITORIAL_SOURCE=sanity`. Unset, nothing in this document applies.
+  `UGAB_EDITORIAL_SOURCE=sanity`. A release sets it.
+- **Unset, the build reads Markdown** from `src/content/`, or from the directory
+  `UGAB_CONTENT_DIR` names. Nobody edits those files: they are what the test
+  suite builds from, one fixture directory per case, and what a fresh clone, a
+  pull request and the GitHub Pages preview build, so that none of them needs an
+  account or a network. The five fiches in `src/content/events/` are examples.
 - **The reader** is `src/lib/sanity.ts`, an Astro content loader. Entries land in
-  the existing `events` and `bureau` collections, so the schema, its French error
-  messages and every page are untouched. It uses plain HTTP: no Sanity package is
-  installed in the site.
+  the same `events` and `bureau` collections the Markdown does, so the schema,
+  its French error messages and every page are the same whichever is read. It
+  uses plain HTTP: no Sanity package is installed in the site.
 - **Visitors never contact Sanity.** Text and photographs are fetched while the
   site is built. The third-party request audit in `tests/compliance/` needed no
   new exception, and `tests/content/sanity-build.test.mjs` asserts that no built
@@ -102,12 +113,14 @@ npm run dev                 # http://localhost:3333
 UGAB_EDITORIAL_SOURCE=sanity SANITY_PROJECT_ID=<id> npm run build && npm run preview
 ```
 
-`npm run deploy` in `studio/` publishes the Studio at an address under
-`sanity.studio`, hosted by Sanity. That is the address the Comité would use.
+`npm run deploy` in `studio/` publishes the Studio at
+`https://ugab-suisse.sanity.studio`, hosted by Sanity. That is the address the
+Comité uses.
 
-## What a person has to do first
+## What a person had to do first
 
-None of this can be done by an agent: it opens an account.
+None of this can be done by an agent: it opens an account. Kept for whoever has
+to do it again, on another project or another account.
 
 1. Create a Sanity account and a project named « UGAB Comité Suisse », dataset
    `production`, visibility **public**. Public means published fiches can be read
@@ -117,9 +130,9 @@ None of this can be done by an agent: it opens an account.
    with credentials allowed, so the local Studio can sign in.
 4. For a staging build only: create a token with the Viewer role.
 
-For the trial the account is the webmaster's. Before any real content goes in,
-the project must belong to an account the association controls — the same rule
-as every other account in [`../comite/carte-des-comptes.md`](../comite/carte-des-comptes.md).
+The project must belong to an account the association controls — the same rule
+as every other account in [`../comite/carte-des-comptes.md`](../comite/carte-des-comptes.md),
+which records who holds it today.
 
 ## Tests
 
@@ -134,7 +147,7 @@ Studio *works* for an editor: that takes opening it against a real project.
 
 ## What is not done
 
-These are the gap between a trial and a decision. None is hidden by a passing test.
+The decision is taken; these are what it leaves open. None is hidden by a passing test.
 
 - **Publishing does not rebuild the site.** Pressing « Publier » changes Sanity
   and nothing else until the next build. The missing piece is a Sanity webhook
@@ -162,10 +175,6 @@ These are the gap between a trial and a decision. None is hidden by a passing te
   Sveltia's editor allowed them; the cover and the gallery cover the brief.
 - **The start time is entered in the editor's own time zone**, where Sveltia
   forced Geneva time. It only matters to an editor typing from abroad.
-- **ADR-0001 is unchanged**, and so are the Comité's guides in `../comite/`. If
-  the trial is adopted: a new ADR, `publier-un-evenement.md` and
-  `mettre-a-jour-le-bureau.md` rewritten, and `public/admin/` removed with its
-  vendored bundle and `tests/compliance/vendored-application.test.mjs`.
 - **Plan.** The free plan allows 20 editors with two roles. Sanity's non-profit
   plan mirrors the paid Growth plan at no cost for 25 users
   ([Sanity: non-profit plan](https://www.sanity.io/docs/non-profit-plan)); it is

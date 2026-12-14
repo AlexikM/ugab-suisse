@@ -102,8 +102,8 @@ test('every published event has its poster page, which no visitor is led to', ()
   assert.match(visuals, /example\.ch/, 'the poster names the site it sends people to');
   assert.match(
     visuals,
-    /<meta name="robots" content="noindex/,
-    'the poster page asks not to be indexed, even on the public site',
+    /<meta name="robots" content="noindex, nofollow"/,
+    'the poster page asks not to be indexed or followed, even on the public site',
   );
   assert.doesNotMatch(visuals, /127\.0\.0\.1|sanity\.io/, 'no page may point a browser at Sanity');
 

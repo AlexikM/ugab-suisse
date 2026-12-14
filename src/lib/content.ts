@@ -3,16 +3,18 @@
  *
  * Everything an editor can change — events, past-event galleries, the Bureau,
  * three blocks of the site's own copy — reaches a page through this module and through nothing else. Pages do not
- * import `astro:content`, do not know that entries are Markdown files in git,
- * and do not each re-implement what a draft is or which officer comes first.
+ * import `astro:content`, do not know whether entries come from Sanity or from
+ * Markdown files in git, and do not each re-implement what a draft is or which
+ * officer comes first.
  *
  * Two reasons, in order of importance:
  *
- * 1. **The CMS is not settled.** ADR-0001 picks a git-backed editor (Sveltia)
- *    but leaves it conditional on one committee answer: must an editor log in
- *    with only an email address? If the answer is yes, content moves to a
- *    hosted platform. That swap should be one adapter — `EditorialSource`
- *    below — and not an edit to every page.
+ * 1. **The editor has changed once already, and may again.** ADR-0001 picked a
+ *    git-backed editor and left it conditional on one question: must an editor
+ *    log in with only an email address? The answer was yes, and on 2026-12-13
+ *    the content moved to Sanity. No page was edited for it: the entries still
+ *    arrive through `EditorialSource` below, fed by a different loader
+ *    (`src/lib/sanity.ts`). The next move should cost as little.
  * 2. **Editorial policy is a decision, not a detail.** Whether a draft is
  *    visible, whether a full room still shows a booking button, which office is
  *    listed first, what an officer's card shows when the Comité has not sent a

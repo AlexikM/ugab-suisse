@@ -1,11 +1,13 @@
 /**
- * Editorial content read from Sanity instead of from Markdown files in git.
+ * Editorial content read from Sanity, where the Comité edits.
  *
- * This is the hosted-CMS branch ADR-0001 left open and issue 103 proposes: the
- * Comité signs in to an editor with an email address instead of a GitHub token.
- * It is switched on by `UGAB_EDITORIAL_SOURCE=sanity` and by nothing else, in
- * `src/content.config.ts`. Left unset, the site reads `src/content/` exactly as
- * before and this file is never loaded.
+ * This is the hosted-CMS branch ADR-0001 left open and issue 103 proposed, and
+ * since 2026-12-13 the one taken: the Comité signs in to an editor with an
+ * email address instead of a GitHub token. It is switched on by
+ * `UGAB_EDITORIAL_SOURCE=sanity` and by nothing else, in
+ * `src/content.config.ts`. Left unset — the tests, a build with nothing
+ * configured — the site reads the Markdown under `src/content/` and no request
+ * is made to Sanity at all.
  *
  * It is an Astro content *loader* rather than a second `EditorialSource`. The
  * entries land in the same two collections, so everything already built on them
@@ -41,7 +43,7 @@ import type { Loader } from 'astro/loaders';
 /** The first version in which a query returns published documents by default. */
 const API_VERSION = 'v2025-02-19';
 
-/** Wider than any place the site displays a photograph — as in the Sveltia setup. */
+/** Wider than any place the site displays a photograph. */
 const PHOTOGRAPH_WIDTH = 2000;
 
 export interface SanitySettings {
@@ -248,9 +250,8 @@ function spansToHtml(block: PortableBlock): string {
 /**
  * The event's presentation, as HTML.
  *
- * The Studio's editor offers exactly what the Sveltia toolbar offered — bold,
- * italic, link, quotation, the two kinds of list and one level of heading — and
- * this renders exactly those. A style it does not know becomes a paragraph, so
+ * The Studio's editor offers bold, italic, link, quotation, the two kinds of
+ * list and one level of heading, and this renders exactly those. A style it does not know becomes a paragraph, so
  * nothing an editor typed disappears. Every character of text is escaped: what
  * an editor types is text, never markup.
  */
@@ -295,8 +296,7 @@ export interface Entry {
 
 /**
  * A field the editor left empty comes back from a query as `null`, and the
- * schema's optional fields accept an absent value, not a null one. Sveltia
- * solved the same problem with `omit_empty_optional_fields`.
+ * schema's optional fields accept an absent value, not a null one.
  */
 function withoutEmpty(data: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(

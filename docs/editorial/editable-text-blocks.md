@@ -1,17 +1,19 @@
 # The site's own copy, and whether an editor should be able to change it
 
 PRD 4 puts "a defined set of text blocks and contact details" in scope for the
-editing interface. None of it is editable today, and this is the note that says
-why, what it would cost to change, and what to change first.
+editing interface. This is the note that says which blocks, why those, what it
+cost, and why the rest stays a commit. It was written when none of it was
+editable, as a recommendation; the first three blocks it ranks have been
+editable since 2026-12-13, and the sections below are kept as the reasoning
+behind that.
 
 It is written so that the answer is a decision rather than an omission. The
 committee will ask — *why can I change an event but not the sentence above it?*
 — and "nobody got to it" is a worse answer than either of the real ones.
 
-> **2026-12-13 — tried on the Sanity trial branch.** The three blocks this note
-> ranks (contact details, key figures, sponsorship amounts) are editable in the
-> Sanity Studio, in French and English, with the fallback described below. The
-> Sveltia back-office is unchanged and still edits none of it. See
+> **2026-12-13 — done, for three blocks.** The three blocks this note ranks
+> (contact details, key figures, sponsorship amounts) are editable in the Studio,
+> in French and English, with the fallback described below. See
 > [`sanity.md`](sanity.md) § « Textes du site ».
 
 ## Where the copy lives now
@@ -22,8 +24,9 @@ committee will ask — *why can I change an event but not the sentence above it?
 | `src/i18n/legal.ts` | The three legal pages, the processor register, and the committee's own facts — address, e-mail, telephone, IDE number |
 | `docs/content/site-copy.md` | The committee's approved FR/EN copy. Where code and this disagree, this wins |
 
-An editor changes none of it. They change events and the Bureau, and everything
-else is a commit by whoever maintains the site.
+An editor changes three blocks of it, through « Textes du site ». Besides that
+they change events and the Bureau, and everything else is a commit by whoever
+maintains the site.
 
 ## Why it is like that
 
@@ -48,34 +51,36 @@ themselves.
 source of truth precisely because somebody signed it off. Making it editable
 means the site and the approved text can silently diverge.
 
-## What would have to be built
+## What had to be built
 
-Not much, and that is the point of writing it down rather than treating it as
+Not much, and that was the point of writing it down rather than treating it as
 impossible.
 
-1. **A content collection for the editable blocks.** `src/content/textes/`, one
-   entry per block, one field per language — the same shape as the Bureau's
-   biographies. Not a free-form page: a named block with a known place.
-2. **A `files` collection in `public/admin/config.yml`**, with a French label
-   and a hint per block saying where on the site it appears. Sveltia calls this
-   a settings-style collection; it edits fixed entries rather than creating new
-   ones, which is what stops it becoming a page builder.
-3. **The boundary reads it.** `src/lib/content.ts` gains one accessor, and the
-   pages ask it the way they ask for events. A block with no entry falls back to
-   the string in `ui.ts`, so the site never renders a hole.
+1. **A content collection for the editable blocks.** `textes`, in
+   `src/content.config.ts`, one field per language — the same shape as the
+   Bureau's biographies. Not a free-form page: a named block with a known place.
+2. **One fiche in the Studio**, « Textes du site », with a French label and a
+   hint per block saying where on the site it appears. It has a fixed
+   identifier: the Studio opens it directly and offers no way to create a
+   second, which is what stops it becoming a page builder.
+3. **The boundary reads it.** `src/lib/content.ts` has one accessor,
+   `siteTexts()`, and the pages ask it the way they ask for events. A block with
+   no entry falls back to the string in `ui.ts`, so the site never renders a
+   hole.
 4. **A test per editable block** asserting the fallback: an empty entry renders
-   the approved copy, not an empty section.
+   the approved copy, not an empty section. They are in
+   `tests/content/site-texts.test.ts`.
 
 The cost is not the code. It is that every editable string becomes a string that
 can be wrong in one language only, and nobody will notice in the two languages
 they do not read.
 
-## What to make editable first, if anything
+## What was made editable, and in what order
 
 In order, and each for a reason that is about how often it actually changes:
 
 1. **The committee's contact details** — postal address, e-mail, telephone.
-   These are `null` today and blocking (#9); they change when the committee
+   These are `null` in the approved copy and blocking (#9); they change when the committee
    moves or when the mailbox changes hands, and they appear on the contact page,
    in the legal notices and in the privacy policy at once. This is the one block
    where editing beats a commit, because the person who knows the new address is
@@ -89,12 +94,14 @@ Everything else — the mission paragraphs, the history, the values, the donatio
 argument — is approved copy that changes when the committee decides to say
 something different, which is a conversation, not an edit.
 
-## The recommendation
+## The recommendation, and what became of it
 
-**Do none of it until the committee asks.** The contact details are the only
-block with a real editing case, and they are blocked on #9 rather than on this:
-once supplied they go in `legal.ts` in one commit and stop being urgent.
+The recommendation, when nothing was editable, was to do none of it until the
+committee asked, and then item 1 alone. The webmaster decided otherwise on
+2026-12-13 and did all three, in the order above, when the Comité moved to
+Sanity: a fiche with a fixed identifier cost little there, and the fallback
+means an empty field changes nothing.
 
-If the committee does ask, do item 1 alone and stop. A back-office that edits
-three things well is a better inheritance than one that edits thirty things
-nobody remembers the rules for.
+The second half of the recommendation stands. **Stop at three.** A Studio that
+edits three things well is a better inheritance than one that edits thirty
+things nobody remembers the rules for.

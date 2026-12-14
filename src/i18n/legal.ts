@@ -234,9 +234,8 @@ export const hasPlannedProcessors = (): boolean => processors.some((p) => p.stat
 
 /**
  * Hosts the built site really does contact, that nobody chose and that must be
- * gone before launch. Each is introduced by a page or layout outside this
- * workstream; `tests/compliance/lib/launch-blockers.mjs` carries the owner and
- * the fix, and a test asserts the two lists agree.
+ * gone before launch. `tests/compliance/lib/launch-blockers.mjs` carries the
+ * owner and the fix of each, and a test asserts the two lists agree.
  *
  * They are published rather than hidden. A privacy policy that quietly omits the
  * fonts CDN it loads on every page is the same failure as the "jamais partagées
@@ -244,20 +243,16 @@ export const hasPlannedProcessors = (): boolean => processors.some((p) => p.stat
  * statement that the system does not honour. Saying so is uncomfortable, which
  * is the point: the discomfort is what gets it removed.
  *
- * Empty this list and the pre-launch section disappears on its own.
+ * Empty since 2026-12-14. The last entry was `unpkg.com`, which the editing
+ * interface the site used to serve at `/admin/` fetched components from; the
+ * Comité edits in Sanity now (the `sanity` processor above) and that interface
+ * is gone. An empty list prints nothing: the exceptions block of the pre-launch
+ * section disappears on its own, and comes back with the first entry.
  */
 export const preLaunchExceptions: Array<{
   host: string;
   what: Record<LegalLang, string>;
-}> = [
-  {
-    host: 'unpkg.com',
-    what: {
-      fr: "L'outil d'édition réservé au Comité est désormais installé sur nos serveurs, mais il va encore chercher certains de ses composants sur un dépôt public lorsqu'il fonctionne. Cette page n'est pas accessible aux visiteurs et ne traite aucune de vos données.",
-      en: 'The Committee’s editing tool now runs from our own servers, but still fetches some of its components from a public repository while running. That page is not reachable by visitors and processes none of your data.',
-    },
-  },
-];
+}> = [];
 
 // ---------------------------------------------------------------------------
 // Storage

@@ -367,8 +367,7 @@ describe('a photograph copied into the site', () => {
 /**
  * The Studio's forms and the site's queries are two files in two packages, and
  * nothing but this test holds them together. A field added to a form and not to
- * the query is a box the Comité fills in for nothing — the same failure the
- * Sveltia configuration guarded against in `back-office-configuration.test.mjs`.
+ * the query is a box the Comité fills in for nothing.
  *
  * The schema files are loaded by path, at run time, because the Studio is its
  * own package: the site does not have its dependencies, and must not need them.

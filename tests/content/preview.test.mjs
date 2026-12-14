@@ -61,49 +61,23 @@ test('a build asked to index says so in both places', () => {
 });
 
 /**
- * The demonstration back-office is handed to people who have no account and
- * should not need one. It must reach the committee's own configuration — the
- * French labels, the field order — rather than a second copy of it, and it must
- * never carry a backend that can write to the repository.
- */
-test('the demonstration back-office writes nowhere and duplicates nothing', () => {
-  const shell = readFileSync(path.join(repoRoot, 'public', 'admin', 'demo', 'index.html'), 'utf8');
-
-  assert.match(shell, /name="test-repo"|name: 'test-repo'|'test-repo'/, 'no demonstration backend');
-  assert.match(shell, /rel="cms-config-url"[^>]*|href="\.\.\/config\.yml"/, 'no configuration');
-  assert.match(shell, /href="\.\.\/config\.yml"/, 'the demo does not read the real configuration');
-  assert.doesNotMatch(shell, /name:\s*github|"github"/, 'the demo can reach the repository');
-  assert.match(shell, /noindex/, 'the demo invites indexing');
-});
-
-/**
- * The demonstration back-office is for a preview and must not survive a public
- * release. It cannot write anywhere — the backend cannot reach the repository —
- * but an official-looking editor for the association, found by guessing a path,
- * is not something a visitor should meet, and "it does nothing" is not what it
- * looks like.
+ * The Comité edits in Sanity's Studio, which Sanity serves at an address of its
+ * own (`docs/editorial/sanity.md`). The site used to carry an editing interface
+ * at `/admin/`, and a demonstration of it that asked for no account; both were
+ * removed on 2026-12-14.
  *
- * The build cannot decide this: `public/` is copied verbatim, so the file is in
- * every build by construction. The publish removes it from an indexable
- * release, driven by the same flag as everything else here. Asserted as the
- * pairing it is — the shell exists to be published on a preview, and the
- * publish is what takes it out of a launch.
+ * What is asserted is that neither comes back. An official-looking editor for
+ * the association, found by guessing a path, is not something a visitor should
+ * meet — and `public/` is copied verbatim, so a folder put back there is in
+ * every build, preview and launch alike, with nothing else to stop it.
  */
-test('the demonstration back-office is published, and removed from a public release', () => {
-  const shell = path.join(repoRoot, 'public', 'admin', 'demo', 'index.html');
-  assert.ok(existsSync(shell), 'the demonstration back-office is gone');
+test('no editing interface is published with the site', () => {
   assert.ok(
-    existsSync(path.join(repoRoot, 'dist', 'admin', 'demo', 'index.html')),
-    'a build does not carry the demonstration back-office',
+    !existsSync(path.join(repoRoot, 'public', 'admin')),
+    'public/admin/ is back, and everything under public/ is published as it is',
   );
-
-  // The only thing that takes it out again, so its absence is a real finding.
-  const publish = readFileSync(path.join(repoRoot, '.github', 'workflows', 'publish.yml'), 'utf8');
-  const step = /- name: Take the demonstration back-office[\s\S]*?(?=\n {6}- name: )/.exec(
-    publish,
-  )?.[0];
-
-  assert.ok(step, 'nothing removes the demonstration back-office from a release');
-  assert.match(step, /if:\s*\$\{\{\s*inputs\.indexable\s*\}\}/, 'it is not gated on indexable');
-  assert.match(step, /rm -rf dist\/admin\/demo/, 'the step does not remove it');
+  assert.ok(
+    !existsSync(path.join(repoRoot, 'dist', 'admin')),
+    'the build carries something at /admin',
+  );
 });

@@ -25,8 +25,8 @@ interface Props {
   schema?: Record<string, unknown>[];
   /**
    * A page that exists for the Comité and not for visitors: it asks not to be
-   * indexed even on the public site. `astro.config.mjs` keeps the same pages
-   * out of the sitemap.
+   * indexed and not to have its links followed, even on the public site.
+   * `astro.config.mjs` keeps the same pages out of the sitemap.
    */
   unlisted?: boolean;
 }
@@ -75,7 +75,9 @@ const jsonLd = [organizationSchema(page.served, Astro.site), ...schema];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={desc} />
     <meta name="generator" content={Astro.generator} />
-    {!indexable && <meta name="robots" content="noindex, follow" />}
+    {!indexable && (
+      <meta name="robots" content={unlisted ? 'noindex, nofollow' : 'noindex, follow'} />
+    )}
     <!--
       The UGAB mark, in the three shapes browsers ask for.
 

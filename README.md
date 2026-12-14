@@ -17,7 +17,7 @@ site has to still work, untouched, in three years. The reasoning is in
 | --- | --- |
 | Framework | [Astro](https://docs.astro.build) 6, static output |
 | Styling | Tailwind CSS 4 |
-| Content | Markdown files in `src/content/`, versioned in git |
+| Content | Written by the Comité in Sanity and read while the site is built; Markdown files in `src/content/` for the tests and an unconfigured build |
 | Language | Interface and documentation code in English; everything a visitor or the committee reads, in French |
 
 ## Running it locally
@@ -70,10 +70,11 @@ src/
   pages/          One file per route; the file name is the URL
   layouts/        Page shells
   components/     Header, footer, and the like
-  content/        Events and other editable content, as Markdown
+  content/        Example events as Markdown: what the tests and an unconfigured build read
   i18n/           Interface strings per language
   styles/         Tailwind entry point and global styles
-public/           Served verbatim: images, favicon, CMS admin page
+public/           Served verbatim: images, fonts, favicon
+studio/           The Comité's editing interface (Sanity Studio), its own package
 tests/            See below
 docs/             Decisions, specifications and approved copy
 dist/             Build output — generated, never committed

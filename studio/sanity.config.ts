@@ -3,8 +3,8 @@
  *
  * Deliberately small: two kinds of fiche and one fiche of site texts, in
  * French, and the three screens an editor needs to reach them. No page builder, no navigation editor, no
- * layout — the same boundary the Sveltia back-office drew, for the same
- * reason. See `../docs/editorial/sanity.md`.
+ * layout — the boundary `../docs/editorial/README.md` draws, and why. See
+ * `../docs/editorial/sanity.md`.
  *
  * The project is named by the environment so that no identifier is committed
  * before the Comité owns the account: `SANITY_STUDIO_PROJECT_ID` and

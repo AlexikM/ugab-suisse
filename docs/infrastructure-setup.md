@@ -136,10 +136,9 @@ A key used for nothing else, so that revoking it costs nothing.
 - [ ] **Directory protection (HTTP basic authentication) on**, in the Infomaniak
       manager. One username and one password, shared with the committee.
 - [ ] Confirm in a private window that the staging URL asks for a password.
-- [ ] In `public/admin/config.yml`: set `site_url` to this address, add
-      `preview_path` to the two collections, and set `show_preview_links: true`.
-      Then delete the last sentence of the hint under **Brouillon**, which says
-      the préproduction site does not exist yet.
+- [ ] Give the staging build its Sanity read token (`SANITY_READ_TOKEN`, Viewer
+      role), so that it shows the fiches the Comité has not published yet. See
+      [`editorial/sanity.md`](editorial/sanity.md) § Environment.
 
 The committee will review real names, real photographs and test transactions
 here — and the announcements it is still preparing: the staging build shows
@@ -281,10 +280,8 @@ subset of them, and none of the ones that wait on a decision:
 
 None of the twelve steps above is needed to put the site in front of the
 committee. [`preview-on-github-pages.md`](preview-on-github-pages.md) publishes
-what the repository already builds, on a public but unindexed address, with a
-back-office that needs no account — fifteen minutes, no domain, no credentials,
-nothing to migrate afterwards. It is how the committee answers ADR-0001's open
-question, which is what step 1 of this list is really waiting on.
+what the repository already builds, on a public but unindexed address —
+fifteen minutes, no domain, no credentials, nothing to migrate afterwards.
 
 ## What is still open
 

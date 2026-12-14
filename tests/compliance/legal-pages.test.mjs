@@ -241,8 +241,8 @@ test('the accessibility statement sets a target, admits its gaps and offers a wa
  * sentence, « Run it, or change the sentence ». A checklist is as far as a
  * checklist can go: nobody is stopped by an unticked box. The idiom this project
  * uses for a claim that must become true before launch is a `todo` that fails,
- * so it appears in the sweep beside the invented mailbox and unpkg — which is
- * how the tax-deductibility hole was found.
+ * so it appears in the sweep beside the invented mailbox — which is how the
+ * tax-deductibility hole was found.
  *
  * This reads the box rather than a date somebody types here, so there is one
  * place where the pass is recorded and it is the place the webmaster is already

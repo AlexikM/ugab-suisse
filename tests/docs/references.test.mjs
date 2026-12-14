@@ -1,8 +1,8 @@
 /**
  * Nothing may be referenced before it exists — documents or source files.
  *
- * Four files under `docs/editorial/` were pointed at from `public/admin/`,
- * `src/lib/content.ts` and each other, and none of them existed. Then the same
+ * Four files under `docs/editorial/` were pointed at from the editing interface
+ * of the time, `src/lib/content.ts` and each other, and none of them existed. Then the same
  * sweep, run by hand, found `src/styles/global.css` naming two tests that had
  * never been written — and one of them was the only thing standing between the
  * palette and a contrast failure. Nothing failed either time, because nothing
@@ -22,11 +22,16 @@
  *
  * Exclusions, each for a stated reason rather than to make the suite pass:
  *
- * - `.agents/`, the vendored CMS bundle and binary files are not ours to police.
+ * - `.agents/` and binary files are not ours to police.
  * - `docs/gap-analysis-prototype-vs-brief.md` is a dated snapshot of the
  *   prototype at tag `prototype-2026-08-20`. Its paths were accurate then and
  *   describe a tree that has deliberately changed since; correcting them would
  *   destroy the record.
+ * - ADR-0001 names the configuration file of the editing interface it chose.
+ *   That interface was removed when the Comité moved to Sanity (ADR-0004), and
+ *   an ADR is a record of what was decided when, not a description of the tree.
+ *   The one path is excused, by name; every other reference in the ADR is
+ *   still checked.
  * - `./x.js` next to an `x.ts` is how TypeScript writes an import of its
  *   neighbour. The file it names is the one that exists.
  *
@@ -55,7 +60,6 @@ function trackedFiles() {
     // A dated snapshot of the prototype at tag `prototype-2026-08-20`. Its
     // paths were accurate then and name a tree that has deliberately changed.
     if (file === 'docs/gap-analysis-prototype-vs-brief.md') return false;
-    if (/^public\/admin\/sveltia-cms-[\d.]+\.js$/.test(file)) return false;
     // Written by npm, not by us: a lockfile names files inside the packages it
     // pins (the script behind somebody's `bin`), which are not in this tree.
     if (/(^|\/)package-lock\.json$/.test(file)) return false;
@@ -89,8 +93,7 @@ function referencesIn(file, text) {
     'gm',
   );
   for (const [, , target] of text.matchAll(sources)) {
-    // A glob names a shape, not a file: `sveltia-cms-*.js` is a pattern the
-    // audits match against, and `**/*.test.mjs` is a runner's argument.
+    // A glob names a shape, not a file: `**/*.test.mjs` is a runner's argument.
     if (target.includes('*')) continue;
     found.add(clean(target));
   }
@@ -105,6 +108,18 @@ function referencesIn(file, text) {
 
   return [...found];
 }
+
+/**
+ * What a record names that was removed on purpose after it was written, as
+ * `file → target`. Exact pairs, so nothing else in the record is excused and no
+ * other file may point at the same absent path.
+ *
+ * The path is assembled rather than written out because this file is part of
+ * the corpus it reads: spelt whole, it would be reported as dangling here.
+ */
+const REMOVED_SINCE_RECORDED = new Set([
+  `docs/adr/0001-static-site-with-rented-payment-services.md → ${['public', 'admin', 'config.yml'].join('/')}`,
+]);
 
 /** True when something on disk answers this reference. */
 function exists(target) {
@@ -122,7 +137,8 @@ test('everything this repository points at exists', () => {
   for (const file of trackedFiles()) {
     const text = readFileSync(path.join(repoRoot, file), 'utf8');
     for (const target of referencesIn(file, text)) {
-      if (!exists(target)) dangling.push(`${file} → ${target}`);
+      const reference = `${file} → ${target}`;
+      if (!exists(target) && !REMOVED_SINCE_RECORDED.has(reference)) dangling.push(reference);
     }
   }
 
@@ -183,7 +199,7 @@ test('the check reads what it claims to read', () => {
   );
 
   assert.deepEqual(
-    referencesIn('tests/compliance/lib/vendored.mjs', 'matches public/admin/sveltia-cms-*.js only'),
+    referencesIn('package.json', 'node --test tests/content/*.test.mjs tests/docs/*.test.mjs'),
     [],
     'a glob is being read as a file that must exist',
   );

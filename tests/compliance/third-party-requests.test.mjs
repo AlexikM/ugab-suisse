@@ -157,18 +157,21 @@ test('a link a visitor may click is not treated as a processor', () => {
 });
 
 /**
- * Marked `todo`: it is expected to fail today and must pass before launch.
+ * An ordinary assertion since 2026-12-14, when the last recorded host left.
  *
- * Every host below is introduced by a file owned by another workstream — the
- * site layout, the contact page, the event pages, the CMS shell — so this lane
- * cannot remove them without colliding with work in flight. Recording them here
- * keeps them visible and countable instead of letting an allowlist swallow them.
- * Delete the entry once the owning change lands; when the list empties, take the
- * `todo` off and this becomes an ordinary passing test.
+ * It was marked `todo` for as long as the list held something: the fonts CDN,
+ * the map embed, the form service, and finally `unpkg.com`, which went with the
+ * editing interface that fetched from it. A `todo` that has stopped failing
+ * gates nothing, so the marker came off in the commit that emptied the list —
+ * the rule `docs/pre-launch-checklist.md` states, and the reason this now fails
+ * the suite the day somebody records a new host instead of removing it.
+ *
+ * What it reads is the engineering record, not the build: the tests above are
+ * the ones that find a host the site contacts, and they fail unless it is
+ * disclosed. This one refuses the remaining way through — disclosing it as a
+ * pre-launch exception and leaving it there.
  */
-test('no third party remains that the committee never agreed to', {
-  todo: 'see the pre-launch checklist',
-}, () => {
+test('no third party remains that the committee never agreed to', () => {
   assert.deepEqual(
     LAUNCH_BLOCKERS.map((blocker) => blocker.host),
     [],

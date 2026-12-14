@@ -77,13 +77,11 @@ export async function buildOutput() {
     dist: DIST,
     pages,
     privacyPageHtml: privacyPage?.html ?? '',
-    /** Pages a visitor can reach. `/admin/` is the editors' CMS shell, not part of the public site. */
+    /** Pages a visitor can reach. */
     // A redirect stub is not a page anyone reads: it carries a meta refresh and
     // no chrome. Excluding them keeps footer/nav assertions honest — the old
     // /histoire route still resolves, it just has nothing to link from.
-    visitorPages: pages.filter(
-      (page) => !page.route.startsWith('/admin') && !isRedirectStub(page.html),
-    ),
+    visitorPages: pages.filter((page) => !isRedirectStub(page.html)),
   };
 }
 

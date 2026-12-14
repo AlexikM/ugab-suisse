@@ -6,41 +6,51 @@ import { glob } from 'astro/loaders';
 import { bureauRoles } from './i18n/ui';
 import { sanityLoader } from './lib/sanity';
 
-// Where the editable content lives. Tests point this at a fixture directory so
-// they can build a site containing a deliberately broken or deliberately
-// incomplete entry without writing into src/content. Nothing else sets it.
+// Where the Markdown entries live, for a build that is not reading Sanity.
+// Tests point this at a fixture directory so they can build a site containing a
+// deliberately broken or deliberately incomplete entry without writing into
+// src/content. Nothing else sets it.
 const contentDir = process.env.UGAB_CONTENT_DIR ?? './src/content';
 
 /**
- * Where the Comité edits. Unset, the content is the Markdown files in git that
- * the back-office at `/admin/` writes — the arrangement ADR-0001 describes.
- * Set to `sanity`, the collections are read from Sanity instead, where an
- * editor signs in with an email address (issue 103). Nothing below this line
- * differs between the two: same schema, same refusals, same pages. See
+ * Where the content is read from. Set to `sanity`, it is what the Comité has
+ * published in Sanity, where an editor signs in with an email address — the
+ * only editing interface there is, and what every release is built from. See
  * `docs/editorial/sanity.md`.
+ *
+ * Unset, it is the Markdown files under `src/content/` (or `UGAB_CONTENT_DIR`).
+ * No editor writes those any more: the interface at `/admin/` that did was
+ * removed on 2026-12-14. They are what the test suite builds from, fixture by
+ * fixture, and what a build with nothing configured falls back to — a fresh
+ * clone, a pull request, the GitHub Pages preview — so that none of them needs
+ * an account or a network. Nothing below this line differs between the two:
+ * same schema, same refusals, same pages.
  */
 const fromSanity = process.env.UGAB_EDITORIAL_SOURCE === 'sanity';
 
 /**
- * Where an uploaded photograph actually lives. `media_folder: public/uploads`
- * and `public_folder: /uploads` in `public/admin/config.yml` are the two halves
- * of one decision: the file is written to `public/uploads/`, and the fiche
- * carries `/uploads/…`. `withBase()` prefixes the base path at render time, and
- * nothing else touches either value.
+ * Where a fiche's photograph actually lives: the file is under
+ * `public/uploads/`, and the fiche carries `/uploads/…`. The Sanity loader
+ * copies each photograph the Comité uploaded into `public/uploads/sanity/`
+ * while the site is built; a Markdown entry names a file somebody put there by
+ * hand. `withBase()` prefixes the base path at render time, and nothing else
+ * touches either value.
  *
  * This is deliberately not read from the content directory. A fixture supplies
- * entries, never photographs; the médiathèque is the same folder in every build.
+ * entries, never photographs; the folder is the same one in every build.
  */
 const publicDir = new URL('../public/', import.meta.url);
 
 /**
  * Whether a fiche points at a photograph that is not there.
  *
- * This cannot be reached by choosing an image: the widget only offers files the
- * médiathèque already holds. It is reached by deleting one afterwards while a
- * fiche still names it — and what a visitor then gets is a broken image on a
- * real announcement, which nothing else in the build would notice. The entry is
- * valid, the page renders, the picture is a grey box.
+ * Read from Sanity this should not happen: the loader copies every photograph
+ * a fiche names before the entry is checked, and fails the build itself if a
+ * copy fails. It is reached by a Markdown entry naming a file that was never
+ * put under `public/uploads/`, or was deleted afterwards — and what a visitor
+ * then gets is a broken image on a real announcement, which nothing else in the
+ * build would notice. The entry is valid, the page renders, the picture is a
+ * grey box.
  *
  * The cost of catching it here is that the whole site stops building over a
  * missing photograph, which is heavier than the defect. It is the trade this
@@ -48,8 +58,8 @@ const publicDir = new URL('../public/', import.meta.url);
  * would embarrass the Comité in public fails before it reaches the public, and
  * the message says what to do about it.
  *
- * Only paths the médiathèque produces are checked. Anything else is somebody
- * else's file, and this build cannot say whether it exists.
+ * Only paths served by this site are checked. Anything else is somebody else's
+ * file, and this build cannot say whether it exists.
  */
 function photographIsMissing(reference: string): boolean {
   if (!reference.startsWith('/')) return false;
@@ -109,7 +119,7 @@ const events = defineCollection({
        * and as an answer the Comité can give immediately without waiting for
        * anything. Ticked out of habit on an event that is selling, it hides a
        * working booking widget and nothing on the site says so — which is why
-       * the field help in the back-office says it in as many words.
+       * the field help in the Studio says it in as many words.
        */
       soldOut: z.boolean().default(false),
       /** Where a visitor buys a ticket, when the Comité has only a plain link. */
@@ -230,8 +240,8 @@ const inBothLanguages = z.object({ fr: z.string().optional(), en: z.string().opt
  * copy in `src/i18n/` is printed wherever a field is missing, and that decision
  * is `siteTexts()` in `src/lib/content.ts`, not this schema.
  *
- * Only a hosted editor fills it. Read from `src/content/`, the collection has
- * no entry and the site prints the approved copy throughout, exactly as before.
+ * Only the Studio fills it. Read from `src/content/`, the collection has no
+ * entry and the site prints the approved copy throughout.
  */
 const textes = defineCollection({
   loader: fromSanity ? sanityLoader('siteTexts') : async () => [],
