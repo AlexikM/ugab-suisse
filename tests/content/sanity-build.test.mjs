@@ -13,7 +13,7 @@
 
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 
@@ -84,6 +84,44 @@ test('a production build publishes what the Comité published, and only that', (
   assert.doesNotMatch(
     visibleText(readPage(site.outDir, '/evenements/')),
     /Concert encore en préparation/,
+  );
+});
+
+test('every published event has its poster page, which no visitor is led to', () => {
+  // Built as the public site is: indexable. The poster page has to stay out of
+  // the search results there, which is the only place the question arises.
+  const site = build({ PUBLIC_SITE_INDEXABLE: 'true', SITE_URL: 'https://example.ch' });
+  assert.equal(site.status, 0, `the build failed:\n${site.output}`);
+
+  const visuals = readPage(site.outDir, '/evenements/2099-gala-sanity/visuels/');
+  for (const format of ['affiche', 'post', 'story']) {
+    assert.match(visuals, new RegExp(`data-visual="${format}"`), `no ${format} on the poster page`);
+  }
+  assert.match(visuals, /Gala saisi dans Sanity/, 'the pictures are drawn from the fiche');
+  assert.match(visuals, new RegExp(`/uploads/sanity/${PHOTO_HASH}\\.jpg`));
+  assert.match(visuals, /example\.ch/, 'the poster names the site it sends people to');
+  assert.match(
+    visuals,
+    /<meta name="robots" content="noindex/,
+    'the poster page asks not to be indexed, even on the public site',
+  );
+  assert.doesNotMatch(visuals, /127\.0\.0\.1|sanity\.io/, 'no page may point a browser at Sanity');
+
+  const event = readPage(site.outDir, '/evenements/2099-gala-sanity/');
+  assert.doesNotMatch(event, /noindex/, 'the event itself is public');
+  assert.doesNotMatch(
+    event,
+    /\/visuels/,
+    'the event page must not lead visitors to the poster page',
+  );
+
+  const sitemap = readFileSync(path.join(site.outDir, 'sitemap-0.xml'), 'utf8');
+  assert.match(sitemap, /2099-gala-sanity/);
+  assert.doesNotMatch(sitemap, /visuels/, 'an unlisted page is not in the sitemap');
+
+  assert.ok(
+    !existsSync(path.join(site.outDir, 'evenements', '2099-concert-en-preparation', 'visuels')),
+    'a draft has no poster page on the public site',
   );
 });
 

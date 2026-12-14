@@ -1,0 +1,271 @@
+---
+/**
+ * The poster and the Instagram pictures of one event, for the Comité.
+ *
+ * `/evenements/<event>/visuels/` — the event's own address with one word added.
+ * Nothing links here, no search engine is told about it and it is left out of
+ * the sitemap, but it is not a secret: everything on it is already on the
+ * event's public page. It is unlisted because a visitor has no use for it.
+ *
+ * `?format=affiche`, `?format=post` or `?format=story` shows one picture alone,
+ * which is the address to send somebody who needs exactly that one.
+ *
+ * The pictures are drawn in the browser by `src/lib/visuals.ts` from the same
+ * fiche as the event page, so they cannot disagree with it.
+ */
+import { eventDateFormat, languagePaths, localeRoute, routes } from '../../../../i18n/ui';
+import { type Lang, useTranslations, withBase } from '../../../../i18n/utils';
+import Layout from '../../../../layouts/Layout.astro';
+import { editorial } from '../../../../lib/content';
+import { type VisualContent, visualFormats } from '../../../../lib/visuals';
+
+export async function getStaticPaths() {
+  const events = await editorial.events();
+  return languagePaths().flatMap((locale) =>
+    events.map((event) => ({
+      params: { ...locale.params, slug: event.id },
+      props: { ...locale.props, eventId: event.id },
+    })),
+  );
+}
+
+interface Props {
+  lang: Lang;
+  eventId: string;
+}
+const { lang, eventId } = Astro.props;
+const t = useTranslations(lang);
+
+const event = await editorial.event(eventId);
+if (!event) {
+  throw new Error(
+    `The route /evenements/${eventId}/visuels was built, but no such event can be read back. ` +
+      'src/lib/content.ts decides both; see getStaticPaths above.',
+  );
+}
+
+// The pictures speak the language the fiche was written in — its title is in
+// that language and no other — whichever language this page was asked for in.
+// The weekday and the date are formatted apart: together, the Swiss locales
+// put a comma after the weekday, which a poster does not want.
+const weekday = eventDateFormat(event.lang, { weekday: 'long' }).format(event.start);
+const date = eventDateFormat(event.lang, {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+}).format(event.start);
+const hour = eventDateFormat(event.lang, { hour: '2-digit', minute: '2-digit' }).format(
+  event.start,
+);
+
+const content: VisualContent = {
+  organisation: ['UGAB', useTranslations(event.lang)('site.short')],
+  when: `${weekday} ${date} · ${hour}`,
+  title: event.title,
+  location: event.location,
+  address: event.address,
+  pricing: event.pricing,
+  site: Astro.site ? Astro.site.host : '',
+};
+
+const copy = {
+  fr: {
+    title: 'Affiche et visuels',
+    lead: "Trois images dessinées à partir de la fiche de l'événement. Pour changer un texte ou la photographie, modifiez la fiche : les images suivent.",
+    back: "Revenir à la page de l'événement",
+    download: "Télécharger l'image (PNG)",
+    preparing: 'Préparation des images…',
+    failed:
+      "Les images n'ont pas pu être dessinées. Rechargez la page ; si cela persiste, prévenez le webmaster.",
+    only: 'Voir les trois formats',
+    formats: {
+      affiche: { name: 'Affiche A4', use: 'À imprimer, ou à joindre à un courriel.' },
+      post: { name: 'Publication Instagram', use: 'Format portrait 4:5, pour le fil.' },
+      story: { name: 'Story Instagram', use: 'Format 9:16, plein écran.' },
+    },
+  },
+  en: {
+    title: 'Poster and pictures',
+    lead: 'Three pictures drawn from the event’s entry. To change a text or the photograph, edit the entry: the pictures follow.',
+    back: 'Back to the event page',
+    download: 'Download the picture (PNG)',
+    preparing: 'Preparing the pictures…',
+    failed:
+      'The pictures could not be drawn. Reload the page; if it keeps happening, tell the webmaster.',
+    only: 'See all three formats',
+    formats: {
+      affiche: { name: 'A4 poster', use: 'To print, or to attach to an email.' },
+      post: { name: 'Instagram post', use: 'Portrait 4:5, for the feed.' },
+      story: { name: 'Instagram story', use: '9:16, full screen.' },
+    },
+  },
+}[lang];
+
+const formats = Object.entries(visualFormats).map(([id, format]) => ({
+  id,
+  ...format,
+  ...copy.formats[id as keyof typeof visualFormats],
+}));
+const here = withBase(localeRoute(`${routes.events}/${event.id}/visuels`, lang));
+---
+
+<Layout lang={lang} title={`${copy.title} — ${event.title}`} description={copy.lead} unlisted>
+  <section class="bg-ink text-white">
+    <div class="mx-auto max-w-page px-6 py-section">
+      <div class="max-w-3xl">
+        <div class="eyebrow mb-6 text-gold-light">{event.title}</div>
+        <h1 class="font-display text-display-lg mb-6">{copy.title}</h1>
+        <p class="text-lead text-white">{copy.lead}</p>
+        <p class="mt-6 text-base">
+          <a href={withBase(localeRoute(`${routes.events}/${event.id}`, lang))} class="underline">
+            {copy.back}
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="py-section"
+    data-visuals
+    data-content={JSON.stringify(content)}
+    data-photograph={event.cover ? withBase(event.cover) : ''}
+    data-mark={withBase('/favicon.svg')}
+    data-file={`ugab-${event.id}`}
+  >
+    <div class="mx-auto max-w-page px-6">
+      <p data-visuals-status role="status" class="mb-8 text-base text-ink-soft">{copy.preparing}</p>
+      <p data-visuals-failed hidden class="mb-8 border border-line-strong bg-white p-4 text-base text-ink">
+        {copy.failed}
+      </p>
+      <p data-visuals-all hidden class="mb-8 text-base">
+        <a href={here} class="text-navy underline">{copy.only}</a>
+      </p>
+
+      <div class="grid gap-12 lg:grid-cols-3">
+        {formats.map((format) => (
+          <figure data-visual={format.id} class="flex flex-col">
+            <figcaption class="mb-4">
+              <h2 class="font-display text-display-sm">
+                <a href={`${here}?format=${format.id}`} class="hover:text-blue">{format.name}</a>
+              </h2>
+              <p class="text-sm text-ink-muted">
+                {format.use} {format.width} × {format.height} px
+              </p>
+            </figcaption>
+            <canvas
+              width={format.width}
+              height={format.height}
+              class="h-auto w-full border border-line bg-paper-soft"
+              role="img"
+              aria-label={`${format.name} — ${event.title}, ${content.when}, ${event.location}`}
+            ></canvas>
+            <button type="button" data-visual-download disabled class="eyebrow mt-4 inline-flex items-center self-start bg-royal px-6 py-3 text-white transition hover:bg-blue disabled:opacity-60">
+              {copy.download}
+            </button>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import {
+    drawVisual,
+    isVisualFormat,
+    type VisualContent,
+    type VisualFormat,
+  } from '../../../../lib/visuals';
+
+  const root = document.querySelector<HTMLElement>('[data-visuals]');
+
+  /** An image the page serves itself, or null when there is none to load. */
+  const load = (src: string | undefined): Promise<HTMLImageElement | null> =>
+    new Promise((resolve, reject) => {
+      if (!src) return resolve(null);
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error(`could not load ${src}`));
+      image.src = src;
+    });
+
+  async function draw(section: HTMLElement) {
+    const content = JSON.parse(section.dataset.content ?? '{}') as VisualContent;
+
+    // The colours and typefaces are the site's own, read from the stylesheet
+    // rather than written a second time here: src/styles/global.css is the one
+    // place a colour is declared.
+    const style = getComputedStyle(document.documentElement);
+    const token = (name: string) => {
+      const value = style.getPropertyValue(name).trim();
+      if (!value) throw new Error(`the stylesheet declares no ${name}`);
+      return value;
+    };
+    const palette = {
+      ground: token('--color-navy-deep'),
+      groundSoft: token('--color-navy'),
+      text: token('--color-white'),
+      accent: token('--color-gold-light'),
+    };
+    const fonts = { display: token('--font-display'), body: token('--font-sans') };
+
+    // A canvas draws with whatever typeface is loaded at that instant, and
+    // falls back silently to the system one otherwise.
+    await Promise.all(
+      [`700 40px ${fonts.display}`, `600 40px ${fonts.display}`, `700 40px ${fonts.body}`, `400 40px ${fonts.body}`].map(
+        (face) => document.fonts.load(face, content.title),
+      ),
+    );
+
+    const [mark, photograph] = await Promise.all([
+      load(section.dataset.mark),
+      load(section.dataset.photograph),
+    ]);
+
+    for (const figure of section.querySelectorAll<HTMLElement>('[data-visual]')) {
+      const format = figure.dataset.visual as VisualFormat;
+      const canvas = figure.querySelector('canvas');
+      const ctx = canvas?.getContext('2d');
+      const button = figure.querySelector<HTMLButtonElement>('[data-visual-download]');
+      if (!canvas || !ctx || !button) continue;
+
+      drawVisual(ctx, format, content, { mark, photograph }, palette, fonts);
+      figure.dataset.visualState = 'ready';
+
+      button.disabled = false;
+      button.addEventListener('click', () => {
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = `${section.dataset.file}-${format}.png`;
+          link.click();
+          URL.revokeObjectURL(link.href);
+        }, 'image/png');
+      });
+    }
+  }
+
+  if (root) {
+    // `?format=post` shows that picture alone.
+    const wanted = new URLSearchParams(location.search).get('format');
+    if (isVisualFormat(wanted)) {
+      for (const figure of root.querySelectorAll<HTMLElement>('[data-visual]')) {
+        figure.hidden = figure.dataset.visual !== wanted;
+      }
+      root.querySelector<HTMLElement>('[data-visuals-all]')?.removeAttribute('hidden');
+    }
+
+    const status = root.querySelector<HTMLElement>('[data-visuals-status]');
+    draw(root)
+      .then(() => {
+        if (status) status.hidden = true;
+      })
+      .catch((error) => {
+        console.error(error);
+        if (status) status.hidden = true;
+        root.querySelector<HTMLElement>('[data-visuals-failed]')?.removeAttribute('hidden');
+      });
+  }
+</script>

@@ -23,9 +23,15 @@ interface Props {
   section?: Section;
   /** Extra Schema.org blocks — an Event, for instance. See src/seo.ts. */
   schema?: Record<string, unknown>[];
+  /**
+   * A page that exists for the Comité and not for visitors: it asks not to be
+   * indexed even on the public site. `astro.config.mjs` keeps the same pages
+   * out of the sitemap.
+   */
+  unlisted?: boolean;
 }
 
-const { title, description, lang = 'fr', section, schema = [] } = Astro.props;
+const { title, description, lang = 'fr', section, schema = [], unlisted = false } = Astro.props;
 
 /**
  * A page asked for in a language it is not fully written in is served in
@@ -57,7 +63,7 @@ const frenchHere = withBase(localeRoute(route, 'fr'));
  * indexed and robots.txt disallows everything — a staging copy in the search
  * results is a draft the committee never agreed to publish.
  */
-const indexable = import.meta.env.PUBLIC_SITE_INDEXABLE === 'true';
+const indexable = import.meta.env.PUBLIC_SITE_INDEXABLE === 'true' && !unlisted;
 
 const jsonLd = [organizationSchema(page.served, Astro.site), ...schema];
 ---

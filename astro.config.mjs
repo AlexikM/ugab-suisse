@@ -65,7 +65,9 @@ export default defineConfig({
       },
       // Redirect stubs are not pages; listing /histoire would offer a search
       // engine an address whose only content is a meta refresh.
-      filter: (page) => !/\/histoire\/?$/.test(page),
+      // Nor are the Comité's poster pages (/evenements/<event>/visuels): they
+      // are unlisted, and a sitemap is a list.
+      filter: (page) => !/\/(histoire|visuels)\/?$/.test(page),
     }),
   ],
   vite: {
