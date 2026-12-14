@@ -30,9 +30,6 @@ export const visualFormats = {
 
 export type VisualFormat = keyof typeof visualFormats;
 
-export const isVisualFormat = (value: string | null): value is VisualFormat =>
-  value !== null && value in visualFormats;
-
 /**
  * The three designs the Comité chooses between. They say the same five things
  * in the same order (title, what it is, day and hour, place, the code to the

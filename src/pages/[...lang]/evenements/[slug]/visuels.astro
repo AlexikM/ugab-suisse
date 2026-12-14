@@ -9,8 +9,8 @@
  *
  * The three formats follow one another down the page, each in the three
  * designs the Comité chooses between, every picture with its own download
- * button. `?format=affiche`, `?format=post` or `?format=story` shows one
- * format alone, which is the address to send somebody who needs exactly that.
+ * button. All nine are always there: a page that hid two formats behind an
+ * address was read as a page with pictures missing.
  *
  * The pictures are drawn in the browser by `src/lib/visuals.ts` from the same
  * fiche as the event page, so they cannot disagree with it. The code on each
@@ -123,7 +123,6 @@ const copy = {
     preparing: 'Préparation des images…',
     failed:
       "Les images n'ont pas pu être dessinées. Rechargez la page ; si cela persiste, prévenez le webmaster.",
-    only: 'Voir les trois formats',
     designs: {
       'deux-tons': { name: 'Deux tons', use: 'La photo en bleu, sur toute la page.' },
       rond: { name: 'Photo ronde', use: 'Fond clair, la date en grand.' },
@@ -143,7 +142,6 @@ const copy = {
     preparing: 'Preparing the pictures…',
     failed:
       'The pictures could not be drawn. Reload the page; if it keeps happening, tell the webmaster.',
-    only: 'See all three formats',
     designs: {
       'deux-tons': { name: 'Two tones', use: 'The photograph in blue, across the page.' },
       rond: { name: 'Round photograph', use: 'Light ground, the date very large.' },
@@ -163,7 +161,6 @@ const formats = Object.entries(visualFormats).map(([id, format]) => ({
   ...copy.formats[id as keyof typeof visualFormats],
 }));
 const designs = visualDesigns.map((id) => ({ id, ...copy.designs[id] }));
-const here = withBase(localeRoute(`${routes.events}/${event.id}/visuels`, lang));
 ---
 
 <Layout lang={lang} title={`${copy.title} — ${event.title}`} description={copy.lead} unlisted>
@@ -196,15 +193,9 @@ const here = withBase(localeRoute(`${routes.events}/${event.id}/visuels`, lang))
       <p data-visuals-failed hidden class="mb-8 border border-line-strong bg-white p-4 text-base text-ink">
         {copy.failed}
       </p>
-      <p data-visuals-all hidden class="mb-8 text-base">
-        <a href={here} class="text-navy underline">{copy.only}</a>
-      </p>
-
       {formats.map((format) => (
         <div data-visuals-group={format.id} class="mb-section last:mb-0">
-          <h2 class="font-display text-display-sm">
-            <a href={`${here}?format=${format.id}`} class="hover:text-blue">{format.name}</a>
-          </h2>
+          <h2 class="font-display text-display-sm">{format.name}</h2>
           <p class="mb-8 text-sm text-ink-muted">
             {format.use} {format.width} × {format.height} px
           </p>
@@ -237,7 +228,6 @@ const here = withBase(localeRoute(`${routes.events}/${event.id}/visuels`, lang))
 <script>
   import {
     drawVisual,
-    isVisualFormat,
     type VisualContent,
     type VisualDesign,
     type VisualFormat,
@@ -324,13 +314,7 @@ const here = withBase(localeRoute(`${routes.events}/${event.id}/visuels`, lang))
   }
 
   if (root) {
-    // `?format=post` shows that format alone.
-    const wanted = new URLSearchParams(location.search).get('format');
     const groups = [...root.querySelectorAll<HTMLElement>('[data-visuals-group]')];
-    if (isVisualFormat(wanted)) {
-      for (const group of groups) group.hidden = group.dataset.visualsGroup !== wanted;
-      root.querySelector<HTMLElement>('[data-visuals-all]')?.removeAttribute('hidden');
-    }
 
     const status = root.querySelector<HTMLElement>('[data-visuals-status]');
     const failed = (error: unknown) => {
@@ -358,7 +342,7 @@ const here = withBase(localeRoute(`${routes.events}/${event.id}/visuels`, lang))
           },
           { rootMargin: '600px 0px' },
         );
-        for (const group of groups) if (!group.hidden) near.observe(group);
+        for (const group of groups) near.observe(group);
       })
       .catch(failed);
   }
