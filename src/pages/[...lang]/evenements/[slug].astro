@@ -2,7 +2,7 @@
 import BookingPanel from '../../../components/BookingPanel.astro';
 import TicketTypes from '../../../components/TicketTypes.astro';
 import { pageContext } from '../../../i18n/fallback';
-import { formatLocale, languagePaths, localeRoute, routes } from '../../../i18n/ui';
+import { eventDateFormat, languagePaths, localeRoute, routes } from '../../../i18n/ui';
 import { type Lang, withBase } from '../../../i18n/utils';
 import Layout from '../../../layouts/Layout.astro';
 import { editorial } from '../../../lib/content';
@@ -51,9 +51,8 @@ if (!event) {
 const rendered = await event.body();
 const Body = rendered?.Content;
 
-const locale = formatLocale[served];
-const dateFmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' });
-const timeFmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+const dateFmt = eventDateFormat(served, { day: 'numeric', month: 'long', year: 'numeric' });
+const timeFmt = eventDateFormat(served, { hour: '2-digit', minute: '2-digit' });
 
 /**
  * A past event is an archive entry, and the brief asks for photographs rather

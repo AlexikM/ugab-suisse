@@ -54,6 +54,29 @@ export const formatLocale: Record<Lang, string> = {
 };
 
 /**
+ * The clock every event is announced on: Geneva's.
+ *
+ * A date is stored as an instant, and an instant has no hour until somebody
+ * picks a time zone. Left unsaid, the formatter takes the zone of the machine
+ * that builds the site — and the release is built on a server that keeps UTC,
+ * so an evening entered for 18:30 was published as 17:30. Nothing failed: the
+ * page was valid and an hour early.
+ */
+export const eventTimeZone = 'Europe/Zurich';
+
+/**
+ * A date or time formatter for something that happens in Geneva. Every page
+ * that prints when an event is goes through this, so the zone cannot be
+ * forgotten by the next one.
+ */
+export function eventDateFormat(
+  lang: Lang,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat(formatLocale[lang], { ...options, timeZone: eventTimeZone });
+}
+
+/**
  * The plan du site the committee agreed to. Five pages, no more: the header,
  * the footer and the route-coverage test all read this list, so a page cannot
  * appear in the navigation without existing, or exist without being reachable.
