@@ -1,6 +1,7 @@
 ---
 import {
   contactEmail,
+  instagramUrl,
   languages,
   legalRoutes,
   localeRoute,
@@ -58,10 +59,21 @@ const languageLinks = (Object.keys(languages) as Lang[]).map((code) => ({
       <p class="mb-6 max-w-md text-sm leading-relaxed text-paper-deep">
         {t('footer.description')}
       </p>
-      <!--
-        Social media: the official accounts are owed by the Comité (#9). No link
-        is published until they are confirmed.
-      -->
+      {/*
+        The accounts the site links. Instagram is the Comité's; Facebook and
+        LinkedIn are still owed (#9) and are published only once confirmed.
+      */}
+      <ul class="flex flex-wrap gap-5 text-sm">
+        <li>
+          <a
+            href={instagramUrl}
+            rel="noopener noreferrer"
+            class="font-semibold transition hover:text-gold-light"
+          >
+            Instagram
+          </a>
+        </li>
+      </ul>
     </div>
 
     <nav aria-label={t('nav.label')}>

@@ -127,6 +127,13 @@ export const primaryNav = [
 export const contactEmail = 'contact@ugab.ch';
 
 /**
+ * The Comité's Instagram account, given by the founder on 2026-12-14. The other
+ * accounts (Facebook, LinkedIn) are still owed (#9) and are not linked until
+ * they are confirmed.
+ */
+export const instagramUrl = 'https://www.instagram.com/ugab_suisse/';
+
+/**
  * The association's own account: what the QR-bill on the donation page is drawn
  * against, and how a donor gives without the Comité losing a payment fee.
  *
