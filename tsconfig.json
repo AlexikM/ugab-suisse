@@ -3,9 +3,8 @@
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": [
     "dist",
-    // The vendored CMS is 1.9 MB of minified third-party code. Type-checking it
-    // exhausts the heap and tells us nothing — it is an application we serve,
-    // not source we maintain. See tests/compliance/lib/vendored.mjs.
-    "public/admin/sveltia-cms-*.js"
+    // The Studio is its own package with its own dependencies and its own
+    // `npm run typecheck`. The site must build without them installed.
+    "studio"
   ]
 }

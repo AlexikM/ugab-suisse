@@ -5,7 +5,7 @@
 // here rather than imported from the code it is checking.
 //
 // The locales, by contrast, are read from the project's own config, so that
-// adding Armenian makes this test demand Armenian pages without anyone
+// adding a language makes this test demand its pages without anyone
 // remembering to come back here.
 
 import assert from 'node:assert/strict';

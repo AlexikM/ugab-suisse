@@ -2,9 +2,9 @@
 
 The website of the AGBU Swiss Committee (Union Générale Arménienne de
 Bienfaisance, Geneva): five pages, online donations and event ticketing, in
-French and English — with Armenian to follow, which the design has to
-accommodate from the start rather than bolt on. See [Known gaps](#known-gaps)
-for what is not there yet.
+French and English. Armenian was planned and taken out
+([ADR-0003](docs/adr/0003-french-and-english-only.md)). See
+[Known gaps](#known-gaps) for what is not there yet.
 
 It is a **statically generated site** — every page is built to plain HTML at
 deploy time. There is no server, no database and no CMS runtime to keep patched.
@@ -17,7 +17,7 @@ site has to still work, untouched, in three years. The reasoning is in
 | --- | --- |
 | Framework | [Astro](https://docs.astro.build) 6, static output |
 | Styling | Tailwind CSS 4 |
-| Content | Markdown files in `src/content/`, versioned in git |
+| Content | Written by the Comité in Sanity and read while the site is built; Markdown files in `src/content/` for the tests and an unconfigured build |
 | Language | Interface and documentation code in English; everything a visitor or the committee reads, in French |
 
 ## Running it locally
@@ -70,10 +70,11 @@ src/
   pages/          One file per route; the file name is the URL
   layouts/        Page shells
   components/     Header, footer, and the like
-  content/        Events and other editable content, as Markdown
+  content/        Example events as Markdown: what the tests and an unconfigured build read
   i18n/           Interface strings per language
   styles/         Tailwind entry point and global styles
-public/           Served verbatim: images, favicon, CMS admin page
+public/           Served verbatim: images, fonts, favicon
+studio/           The Comité's editing interface (Sanity Studio), its own package
 tests/            See below
 docs/             Decisions, specifications and approved copy
 dist/             Build output — generated, never committed
@@ -176,8 +177,9 @@ Before launch, and tracked in
   prices. Treat this as a correctness problem, not as placeholder text.
 - **The photography is stock**, which the brief forbids. The committee supplies
   its own.
-- **Armenian does not exist yet.** The mechanism ships with a French fallback;
-  the translations are the committee's to deliver.
+- **There is no Armenian version**, though the brief asked for one. Removed on
+  2026-12-13 after no translation was supplied; what bringing it back takes is
+  in [ADR-0003](docs/adr/0003-french-and-english-only.md).
 - **Two claims must not be repeated** until verified: that donations are tax
   deductible with an automatic receipt, and that data is "jamais partagées avec
   des tiers".

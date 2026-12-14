@@ -158,8 +158,7 @@
  *
  * **Apache-2.0, and the licence travels with it.** `mardoto.LICENSE.txt` and
  * `mardoto.AUTHORS.txt` sit beside the files and are served from `dist/`, which
- * is what is actually distributed — the same arrangement the vendored CMS
- * bundle uses, for the same reason. Note for whoever checks: the font download
+ * is what is actually distributed. Note for whoever checks: the font download
  * sites say OFL. They are wrong; the repository ships an Apache 2.0 LICENSE.
  * Source: https://github.com/vahanhovh/mardoto
  *

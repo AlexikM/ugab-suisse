@@ -1,10 +1,16 @@
-Photographs the Comité uploads through the back-office land here.
+Photographs named by a fiche are served from here.
 
-`media_folder: public/uploads` in ../admin/config.yml writes them; the fiche
-carries `/uploads/…` (`public_folder`), and the site prefixes the base path at
-render time. The folder is kept in git so that a fresh clone has it: the CMS
-creates it otherwise, but only on the first upload, and its absence reads as a
-mistake rather than as an empty médiathèque.
+A fiche carries `/uploads/…`, and the site prefixes the base path at render
+time. Two things put a file here:
 
-Files here are served verbatim — the build cannot resize them, which is why they
-are resized on the way in instead. Nothing else in the repository writes here.
+- The build, when it reads Sanity: every photograph the Comité uploaded in the
+  Studio is copied into `sanity/`, which git ignores. See src/lib/sanity.ts.
+- A person, for a Markdown entry under src/content/ — the entries the tests and
+  an unconfigured build read. No editing interface writes here any more.
+
+The folder is kept in git so that a fresh clone has it: the photograph check in
+src/content.config.ts resolves paths against it.
+
+Files here are served verbatim — the build cannot resize them. A photograph
+from Sanity is asked for at the width the site needs; one placed by hand has to
+be resized first.

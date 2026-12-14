@@ -30,7 +30,7 @@ import {
 
 const siteHost = new URL(astroConfig.site).host;
 
-const DONATION_PAGES = ['/don', '/en/don', '/hy/don'];
+const DONATION_PAGES = ['/don', '/en/don'];
 
 test('the committee’s suggested amounts reach the page with the impact of each', () => {
   const fr = visibleText(readBuiltPage('/don'));
@@ -195,7 +195,7 @@ test('no IBAN is invented, and the account is visibly marked as owed by the comm
 });
 
 test('the thank-you page is reachable directly, at its own address, in every language', () => {
-  for (const route of ['/don/merci', '/en/don/merci', '/hy/don/merci']) {
+  for (const route of ['/don/merci', '/en/don/merci']) {
     assert.ok(builtPageExists(route), `no thank-you page was built at ${route}`);
     assert.match(
       readBuiltPage(route),
@@ -211,10 +211,6 @@ test('the thank-you page carries the committee’s own confirmation wording', ()
 
   const en = visibleText(readBuiltPage('/en/don/merci'));
   assert.match(en, /Thank you for this gift\. Your donation is already at work for Armenia\./);
-
-  // Armenian has no copy yet (#9) and falls back to French, as every other page
-  // does. What must not happen is a donor being thanked in nothing at all.
-  assert.match(visibleText(readBuiltPage('/hy/don/merci')), /Merci pour ce geste/);
 });
 
 test('somebody who lands on the thank-you page without giving is told the truth', () => {

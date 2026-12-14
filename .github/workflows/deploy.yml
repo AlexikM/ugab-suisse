@@ -94,6 +94,7 @@ jobs:
       ssh_key: ${{ secrets.PROD_SSH_KEY }}
       ssh_known_hosts: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
       deploy_path: ${{ secrets.PROD_DEPLOY_PATH }}
+      sanity_read_token: ${{ secrets.SANITY_READ_TOKEN }}
 
   staging:
     name: Staging
@@ -113,3 +114,4 @@ jobs:
       ssh_known_hosts: ${{ secrets.STAGING_SSH_KNOWN_HOSTS }}
       deploy_path: ${{ secrets.STAGING_DEPLOY_PATH }}
       basic_auth: ${{ secrets.STAGING_BASIC_AUTH }}
+      sanity_read_token: ${{ secrets.SANITY_READ_TOKEN }}

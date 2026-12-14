@@ -38,11 +38,10 @@ export default defineConfig({
   base,
   i18n: {
     defaultLocale: 'fr',
-    // French is unprefixed; English and Armenian carry their code. Every page
-    // in src/pages/[...lang]/ exists in all three from one implementation — the
-    // Armenian ones serve French until the Comité delivers the translations
-    // (#9), and say so. See src/i18n/fallback.ts.
-    locales: ['fr', 'en', 'hy'],
+    // French is unprefixed; English carries its code. Every page in
+    // src/pages/[...lang]/ exists in both from one implementation. There is no
+    // Armenian locale: docs/adr/0003-french-and-english-only.md.
+    locales: ['fr', 'en'],
     routing: {
       prefixDefaultLocale: false,
     },
@@ -52,22 +51,23 @@ export default defineConfig({
   redirects: {
     '/histoire': { status: 301, destination: `${base}/a-propos` },
     '/en/histoire': { status: 301, destination: `${base}/en/a-propos` },
-    '/hy/histoire': { status: 301, destination: `${base}/hy/a-propos` },
   },
   integrations: [
     // The sitemap is generated from the routes the build produces, so it cannot
     // drift from the site. Every page appears once per language, each entry
-    // cross-referencing the other two, which is the same promise the `hreflang`
+    // cross-referencing the other, which is the same promise the `hreflang`
     // tags in the page head make — written by a machine in both places rather
     // than maintained by hand in either.
     sitemap({
       i18n: {
         defaultLocale: 'fr',
-        locales: { fr: 'fr-CH', en: 'en', hy: 'hy' },
+        locales: { fr: 'fr-CH', en: 'en' },
       },
       // Redirect stubs are not pages; listing /histoire would offer a search
       // engine an address whose only content is a meta refresh.
-      filter: (page) => !/\/histoire\/?$/.test(page),
+      // Nor are the Comité's poster pages (/evenements/<event>/visuels): they
+      // are unlisted, and a sitemap is a list.
+      filter: (page) => !/\/(histoire|visuels)\/?$/.test(page),
     }),
   ],
   vite: {

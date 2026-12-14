@@ -23,16 +23,22 @@ interface Props {
   section?: Section;
   /** Extra Schema.org blocks — an Event, for instance. See src/seo.ts. */
   schema?: Record<string, unknown>[];
+  /**
+   * A page that exists for the Comité and not for visitors: it asks not to be
+   * indexed and not to have its links followed, even on the public site.
+   * `astro.config.mjs` keeps the same pages out of the sitemap.
+   */
+  unlisted?: boolean;
 }
 
-const { title, description, lang = 'fr', section, schema = [] } = Astro.props;
+const { title, description, lang = 'fr', section, schema = [], unlisted = false } = Astro.props;
 
 /**
- * A page asked for in Armenian is served in French until the Comité delivers
- * the translations, and says so out loud. `served` is what the page is really
- * written in, which is what `<html lang>` has to declare: a screen reader
- * pronounces the page by this attribute, and telling it "Armenian" over French
- * text makes the page unusable rather than merely untranslated.
+ * A page asked for in a language it is not fully written in is served in
+ * French, and says so out loud. `served` is what the page is really written
+ * in, which is what `<html lang>` has to declare: a screen reader pronounces
+ * the page by this attribute, and telling it "English" over French text makes
+ * the page unusable rather than merely untranslated.
  */
 const page = section
   ? resolveLanguage(lang, section)
@@ -57,7 +63,7 @@ const frenchHere = withBase(localeRoute(route, 'fr'));
  * indexed and robots.txt disallows everything — a staging copy in the search
  * results is a draft the committee never agreed to publish.
  */
-const indexable = import.meta.env.PUBLIC_SITE_INDEXABLE === 'true';
+const indexable = import.meta.env.PUBLIC_SITE_INDEXABLE === 'true' && !unlisted;
 
 const jsonLd = [organizationSchema(page.served, Astro.site), ...schema];
 ---
@@ -69,7 +75,9 @@ const jsonLd = [organizationSchema(page.served, Astro.site), ...schema];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={desc} />
     <meta name="generator" content={Astro.generator} />
-    {!indexable && <meta name="robots" content="noindex, follow" />}
+    {!indexable && (
+      <meta name="robots" content={unlisted ? 'noindex, nofollow' : 'noindex, follow'} />
+    )}
     <!--
       The UGAB mark, in the three shapes browsers ask for.
 

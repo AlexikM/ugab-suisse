@@ -1,0 +1,349 @@
+---
+/**
+ * The poster and the Instagram pictures of one event, for the Comité.
+ *
+ * `/evenements/<event>/visuels/` — the event's own address with one word added.
+ * Nothing links here, no search engine is told about it and it is left out of
+ * the sitemap, but it is not a secret: everything on it is already on the
+ * event's public page. It is unlisted because a visitor has no use for it.
+ *
+ * The three formats follow one another down the page, each in the three
+ * designs the Comité chooses between, every picture with its own download
+ * button. All nine are always there: a page that hid two formats behind an
+ * address was read as a page with pictures missing.
+ *
+ * The pictures are drawn in the browser by `src/lib/visuals.ts` from the same
+ * fiche as the event page, so they cannot disagree with it. The code on each
+ * leads to the event's own page; it is computed here, when the site is built.
+ */
+import qrcode from 'qrcode-generator';
+import { eventDateFormat, languagePaths, localeRoute, routes } from '../../../../i18n/ui';
+import { type Lang, useTranslations, withBase } from '../../../../i18n/utils';
+import Layout from '../../../../layouts/Layout.astro';
+import { editorial } from '../../../../lib/content';
+import {
+  firstClause,
+  type VisualContent,
+  visualDesigns,
+  visualFormats,
+} from '../../../../lib/visuals';
+
+export async function getStaticPaths() {
+  const events = await editorial.events();
+  return languagePaths().flatMap((locale) =>
+    events.map((event) => ({
+      params: { ...locale.params, slug: event.id },
+      props: { ...locale.props, eventId: event.id },
+    })),
+  );
+}
+
+interface Props {
+  lang: Lang;
+  eventId: string;
+}
+const { lang, eventId } = Astro.props;
+const t = useTranslations(lang);
+
+const event = await editorial.event(eventId);
+if (!event) {
+  throw new Error(
+    `The route /evenements/${eventId}/visuels was built, but no such event can be read back. ` +
+      'src/lib/content.ts decides both; see getStaticPaths above.',
+  );
+}
+
+// The pictures speak the language the fiche was written in — its title is in
+// that language and no other — whichever language this page was asked for in.
+// The weekday and the date are formatted apart: together, the Swiss locales
+// put a comma after the weekday, which a poster does not want.
+const weekday = eventDateFormat(event.lang, { weekday: 'long' }).format(event.start);
+const date = eventDateFormat(event.lang, {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+}).format(event.start);
+const hour = eventDateFormat(event.lang, { hour: '2-digit', minute: '2-digit' }).format(
+  event.start,
+);
+
+const day = eventDateFormat(event.lang, { day: 'numeric' }).format(event.start);
+const month = eventDateFormat(event.lang, { month: 'long' }).format(event.start);
+// « 18:30 – 20:00 » when the fiche gives an end on the same day, else the start.
+const endsSameDay =
+  event.end !== null &&
+  eventDateFormat(event.lang, { dateStyle: 'short' }).format(event.end) ===
+    eventDateFormat(event.lang, { dateStyle: 'short' }).format(event.start);
+const until =
+  endsSameDay && event.end
+    ? eventDateFormat(event.lang, { hour: '2-digit', minute: '2-digit' }).format(event.end)
+    : null;
+const capitalised = (word: string) => word.charAt(0).toLocaleUpperCase(event.lang) + word.slice(1);
+
+const content: VisualContent = {
+  organisation: ['UGAB', useTranslations(event.lang)('site.short')],
+  when: `${weekday} ${date} · ${hour}`,
+  calendar: {
+    weekday: capitalised(weekday),
+    day,
+    month,
+    time: until ? `${hour} – ${until}` : hour,
+  },
+  title: event.title,
+  // What the occasion is, in one line: the first clause of the summary, when it
+  // is short enough to be one. The fiche has no field of its own for it yet.
+  byline: firstClause(event.excerpt, 60),
+  location: event.location,
+  address: event.address,
+  pricing: event.pricing,
+  site: Astro.site ? Astro.site.host : '',
+};
+
+// The code leads to the event's page, in the language of the fiche. Without a
+// site address there is nowhere to lead, and the pictures are drawn without it.
+const eventPath = withBase(localeRoute(`${routes.events}/${event.id}`, event.lang));
+const eventUrl = Astro.site ? new URL(`${eventPath}/`, Astro.site).href : null;
+let code = '';
+if (eventUrl) {
+  const qr = qrcode(0, 'M');
+  qr.addData(eventUrl);
+  qr.make();
+  const count = qr.getModuleCount();
+  code = Array.from({ length: count }, (_, row) =>
+    Array.from({ length: count }, (_, column) => (qr.isDark(row, column) ? '1' : '0')).join(''),
+  ).join('/');
+}
+
+const copy = {
+  fr: {
+    title: 'Affiche et visuels',
+    lead: "Trois affiches dessinées à partir de la fiche de l'événement, chacune en trois formats. Choisissez celle qui vous plaît et téléchargez-la. Pour changer un texte ou la photographie, modifiez la fiche : les images suivent.",
+    back: "Revenir à la page de l'événement",
+    download: "Télécharger l'image (PNG)",
+    preparing: 'Préparation des images…',
+    failed:
+      "Les images n'ont pas pu être dessinées. Rechargez la page ; si cela persiste, prévenez le webmaster.",
+    designs: {
+      'deux-tons': { name: 'Deux tons', use: 'La photo en bleu, sur toute la page.' },
+      rond: { name: 'Photo ronde', use: 'Fond clair, la date en grand.' },
+      bandeau: { name: 'Bandeau', use: 'Fond clair, la photo entière en couleurs.' },
+    },
+    formats: {
+      affiche: { name: 'Affiche A4', use: 'À imprimer, ou à joindre à un courriel.' },
+      post: { name: 'Publication Instagram', use: 'Format portrait 4:5, pour le fil.' },
+      story: { name: 'Story Instagram', use: 'Format 9:16, plein écran.' },
+    },
+  },
+  en: {
+    title: 'Poster and pictures',
+    lead: 'Three posters drawn from the event’s entry, each in three formats. Choose the one you like and download it. To change a text or the photograph, edit the entry: the pictures follow.',
+    back: 'Back to the event page',
+    download: 'Download the picture (PNG)',
+    preparing: 'Preparing the pictures…',
+    failed:
+      'The pictures could not be drawn. Reload the page; if it keeps happening, tell the webmaster.',
+    designs: {
+      'deux-tons': { name: 'Two tones', use: 'The photograph in blue, across the page.' },
+      rond: { name: 'Round photograph', use: 'Light ground, the date very large.' },
+      bandeau: { name: 'Banner', use: 'Light ground, the whole photograph in colour.' },
+    },
+    formats: {
+      affiche: { name: 'A4 poster', use: 'To print, or to attach to an email.' },
+      post: { name: 'Instagram post', use: 'Portrait 4:5, for the feed.' },
+      story: { name: 'Instagram story', use: '9:16, full screen.' },
+    },
+  },
+}[lang];
+
+const formats = Object.entries(visualFormats).map(([id, format]) => ({
+  id,
+  ...format,
+  ...copy.formats[id as keyof typeof visualFormats],
+}));
+const designs = visualDesigns.map((id) => ({ id, ...copy.designs[id] }));
+---
+
+<Layout lang={lang} title={`${copy.title} — ${event.title}`} description={copy.lead} unlisted>
+  <section class="bg-ink text-white">
+    <div class="mx-auto max-w-page px-6 py-section">
+      <div class="max-w-3xl">
+        <div class="eyebrow mb-6 text-gold-light">{event.title}</div>
+        <h1 class="font-display text-display-lg mb-6">{copy.title}</h1>
+        <p class="text-lead text-white">{copy.lead}</p>
+        <p class="mt-6 text-base">
+          <a href={withBase(localeRoute(`${routes.events}/${event.id}`, lang))} class="underline">
+            {copy.back}
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="py-section"
+    data-visuals
+    data-content={JSON.stringify(content)}
+    data-photograph={event.cover ? withBase(event.cover) : ''}
+    data-logo={withBase('/logo.png')}
+    data-code={code}
+    data-file={`ugab-${event.id}`}
+  >
+    <div class="mx-auto max-w-page px-6">
+      <p data-visuals-status role="status" class="mb-8 text-base text-ink-soft">{copy.preparing}</p>
+      <p data-visuals-failed hidden class="mb-8 border border-line-strong bg-white p-4 text-base text-ink">
+        {copy.failed}
+      </p>
+      {formats.map((format) => (
+        <div data-visuals-group={format.id} class="mb-section last:mb-0">
+          <h2 class="font-display text-display-sm">{format.name}</h2>
+          <p class="mb-8 text-sm text-ink-muted">
+            {format.use} {format.width} × {format.height} px
+          </p>
+          <div class="grid gap-12 lg:grid-cols-3">
+            {designs.map((design) => (
+              <figure data-visual={format.id} data-design={design.id} class="flex flex-col">
+                <figcaption class="mb-4">
+                  <h3 class="font-display text-xl">{design.name}</h3>
+                  <p class="text-sm text-ink-muted">{design.use}</p>
+                </figcaption>
+                <canvas
+                  width={format.width}
+                  height={format.height}
+                  class="h-auto w-full border border-line bg-paper-soft"
+                  role="img"
+                  aria-label={`${format.name}, ${design.name} — ${event.title}, ${content.when}, ${event.location}`}
+                ></canvas>
+                <button type="button" data-visual-download disabled class="eyebrow mt-4 inline-flex items-center self-start bg-royal px-6 py-3 text-white transition hover:bg-blue disabled:opacity-60">
+                  {copy.download}
+                </button>
+              </figure>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import {
+    drawVisual,
+    type VisualContent,
+    type VisualDesign,
+    type VisualFormat,
+  } from '../../../../lib/visuals';
+
+  const root = document.querySelector<HTMLElement>('[data-visuals]');
+
+  /** An image the page serves itself, or null when there is none to load. */
+  const load = (src: string | undefined): Promise<HTMLImageElement | null> =>
+    new Promise((resolve, reject) => {
+      if (!src) return resolve(null);
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error(`could not load ${src}`));
+      image.src = src;
+    });
+
+  async function prepare(section: HTMLElement) {
+    const content = JSON.parse(section.dataset.content ?? '{}') as VisualContent;
+
+    // The colours and typefaces are the site's own, read from the stylesheet
+    // rather than written a second time here: src/styles/global.css is the one
+    // place a colour is declared.
+    const style = getComputedStyle(document.documentElement);
+    const token = (name: string) => {
+      const value = style.getPropertyValue(name).trim();
+      if (!value) throw new Error(`the stylesheet declares no ${name}`);
+      return value;
+    };
+    const palette = {
+      paper: token('--color-paper'),
+      ink: token('--color-navy-deep'),
+      navy: token('--color-navy'),
+      light: token('--color-azure'),
+      soft: token('--color-ink-soft'),
+      line: token('--color-line-strong'),
+      white: token('--color-white'),
+    };
+    const fonts = { display: token('--font-display'), body: token('--font-sans') };
+
+    // A canvas draws with whatever typeface is loaded at that instant, and
+    // falls back silently to the system one otherwise.
+    await Promise.all(
+      [`700 40px ${fonts.display}`, `600 40px ${fonts.display}`, `700 40px ${fonts.body}`, `400 40px ${fonts.body}`].map(
+        (face) => document.fonts.load(face, `${content.title} ${content.organisation[1].toUpperCase()}`),
+      ),
+    );
+
+    const [logo, photograph] = await Promise.all([
+      load(section.dataset.logo),
+      load(section.dataset.photograph),
+    ]);
+    const code = section.dataset.code
+      ? section.dataset.code.split('/').map((row) => [...row].map((module) => module === '1'))
+      : null;
+
+    /** Draws the three designs of one format, once. */
+    return (group: HTMLElement) => {
+      const format = group.dataset.visualsGroup as VisualFormat;
+      for (const figure of group.querySelectorAll<HTMLElement>('[data-visual]')) {
+        if (figure.dataset.visualState === 'ready') continue;
+        const design = figure.dataset.design as VisualDesign;
+        const canvas = figure.querySelector('canvas');
+        const ctx = canvas?.getContext('2d');
+        const button = figure.querySelector<HTMLButtonElement>('[data-visual-download]');
+        if (!canvas || !ctx || !button) continue;
+
+        drawVisual(ctx, design, format, content, { logo, photograph, code }, palette, fonts);
+        figure.dataset.visualState = 'ready';
+
+        button.disabled = false;
+        button.addEventListener('click', () => {
+          canvas.toBlob((blob) => {
+            if (!blob) return;
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${section.dataset.file}-${design}-${format}.png`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+          }, 'image/png');
+        });
+      }
+    };
+  }
+
+  if (root) {
+    const groups = [...root.querySelectorAll<HTMLElement>('[data-visuals-group]')];
+
+    const status = root.querySelector<HTMLElement>('[data-visuals-status]');
+    const failed = (error: unknown) => {
+      console.error(error);
+      if (status) status.hidden = true;
+      root.querySelector<HTMLElement>('[data-visuals-failed]')?.removeAttribute('hidden');
+    };
+    prepare(root)
+      .then((drawGroup) => {
+        if (status) status.hidden = true;
+        // A format is drawn as it comes near the screen: nine pictures, three
+        // of them at print size, are more than a telephone holds at once if
+        // nobody scrolls down to them.
+        const near = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              near.unobserve(entry.target);
+              try {
+                drawGroup(entry.target as HTMLElement);
+              } catch (error) {
+                failed(error);
+              }
+            }
+          },
+          { rootMargin: '600px 0px' },
+        );
+        for (const group of groups) near.observe(group);
+      })
+      .catch(failed);
+  }
+</script>

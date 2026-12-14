@@ -25,7 +25,7 @@ import { expect, test } from '@playwright/test';
  * see `tests/content/ticketing.test.mjs`.
  */
 
-const DONATION_PAGES = ['./don/', './en/don/', './hy/don/'];
+const DONATION_PAGES = ['./don/', './en/don/'];
 
 /** Everything that is not this site. What a blocker or a proxy would refuse. */
 async function blockThirdParties(page: import('@playwright/test').Page) {
@@ -151,10 +151,8 @@ test('the addresses a provider returns a visitor to resolve in every language', 
   const returns = [
     { route: './don/merci/', marker: '[data-thanks="donation"]' },
     { route: './en/don/merci/', marker: '[data-thanks="donation"]' },
-    { route: './hy/don/merci/', marker: '[data-thanks="donation"]' },
     { route: './evenements/merci/', marker: '[data-thanks="booking"]' },
     { route: './en/evenements/merci/', marker: '[data-thanks="booking"]' },
-    { route: './hy/evenements/merci/', marker: '[data-thanks="booking"]' },
   ];
 
   for (const { route, marker } of returns) {

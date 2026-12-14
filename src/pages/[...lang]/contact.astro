@@ -1,9 +1,10 @@
 ---
 import MessageForm from '../../components/MessageForm.astro';
 import { pageContext } from '../../i18n/fallback';
-import { contactEmail, languagePaths, legalRoutes, localeRoute } from '../../i18n/ui';
+import { languagePaths, legalRoutes, localeRoute } from '../../i18n/ui';
 import { type Lang, withBase } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
+import { editorial } from '../../lib/content';
 import { formsPreviewed } from '../../lib/preview';
 
 export const getStaticPaths = languagePaths;
@@ -14,6 +15,7 @@ interface Props {
 const { lang } = Astro.props;
 const { served, t } = pageContext(lang, 'contact');
 const link = (path: string) => withBase(localeRoute(path, lang));
+const { publicEmail: contactEmail } = await editorial.siteTexts(served);
 ---
 
 <Layout lang={lang} section="contact" title={t('nav.contact')} description={t('contact.lead')}>

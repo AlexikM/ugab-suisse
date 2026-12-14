@@ -32,7 +32,7 @@ est-ce que ce qui était prévu a changé ?
 | Un événement publié ne s'affiche pas sur le site | Ajouter un champ « traiteur » à la fiche événement |
 | La page de dons est illisible sur téléphone | Changer les couleurs de la page de dons |
 | Le menu renvoie vers une page qui n'existe pas | Ajouter une page au menu |
-| Les caractères arméniens s'affichent en carrés | Traduire une page de plus en arménien |
+| Les caractères arméniens d'un nom ou d'un titre s'affichent en carrés | Ajouter une langue au site |
 | Le site ne s'ouvre pas sur un navigateur courant | Le site ne s'ouvre pas sur Internet Explorer |
 | L'image mise en avant n'apparaît jamais | Recadrer une photographie fournie |
 | Le passage d'une langue à l'autre perd la page en cours | Ajouter une quatrième langue |
@@ -69,7 +69,7 @@ redirection e-mail supprimée, un réglage de domaine changé, un accès révoqu
 erreur.
 
 **Ce qui n'a jamais été prévu.** Les questions restées ouvertes dans les
-documents de projet — la déductibilité fiscale, les traductions arméniennes, le
+documents de projet — la déductibilité fiscale, une version arménienne du site, le
 choix des prestataires — ne deviennent pas des anomalies parce que la date de
 mise en ligne approche.
 

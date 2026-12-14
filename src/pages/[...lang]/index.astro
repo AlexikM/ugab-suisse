@@ -5,14 +5,7 @@ import genevaImage from '../../assets/images/geneva.jpg';
 import humanitarianImage from '../../assets/images/humanitarian.jpg';
 import EventCover from '../../components/EventCover.astro';
 import { pageContext } from '../../i18n/fallback';
-import {
-  formatLocale,
-  inLang,
-  keyFigures,
-  languagePaths,
-  localeRoute,
-  routes,
-} from '../../i18n/ui';
+import { eventDateFormat, languagePaths, localeRoute, routes } from '../../i18n/ui';
 import { type Lang, withBase } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import { editorial } from '../../lib/content';
@@ -23,8 +16,8 @@ interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-// `served` is the language this page is really written in — French, until the
-// Comité delivers Armenian (#9). Everything below follows it, including the
+// `served` is the language this page is really written in — French, whenever
+// a string it needs is missing in English. Everything below follows it, including the
 // date format, so the page is never half one language and half another.
 const { served, t } = pageContext(lang, 'home');
 const link = (path: string) => withBase(localeRoute(path, lang));
@@ -34,8 +27,10 @@ const link = (path: string) => withBase(localeRoute(path, lang));
 // so, but it is not filtered out of the other locales — the brief models one
 // event with a title per language, and building that model is PRD 4's work.
 const events = await editorial.upcomingEvents({ limit: 3 });
+// The approved figures, or the Comité's own once it has written them.
+const { keyFigures } = await editorial.siteTexts(served);
 
-const dateFmt = new Intl.DateTimeFormat(formatLocale[served], {
+const dateFmt = eventDateFormat(served, {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
@@ -70,7 +65,7 @@ const dateFmt = new Intl.DateTimeFormat(formatLocale[served], {
           <a href={link(routes.donate)} class="eyebrow inline-flex items-center bg-royal px-8 py-4 text-white transition hover:bg-blue">
             {t('home.cta_donate')}
           </a>
-          <a href={link(routes.events)} class="eyebrow inline-flex items-center bg-sky px-8 py-4 text-white transition hover:bg-sky-deep">
+          <a href={link(routes.events)} class="eyebrow inline-flex items-center bg-sky px-8 py-4 text-navy-deep transition hover:bg-sky-deep">
             {t('home.cta_events')}
           </a>
         </div>
@@ -83,7 +78,7 @@ const dateFmt = new Intl.DateTimeFormat(formatLocale[served], {
     <div class="mx-auto max-w-page px-6">
       <h2 class="sr-only">{t('home.figures_title')}</h2>
       <dl class="grid grid-cols-2 md:grid-cols-4 gap-10">
-        {inLang(keyFigures, served).map((figure) => (
+        {keyFigures.map((figure) => (
           <div>
             <dt class="font-display text-3xl md:text-4xl text-navy mb-2">{figure.value}</dt>
             <dd class="eyebrow text-ink-muted">{figure.label}</dd>

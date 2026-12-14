@@ -47,6 +47,8 @@ than *Accepted*: it is the committee's call, not ours.
 
 ## Decision
 
+> **2026-12-14 — the editing interface chosen below is superseded.** The Comité edits in Sanity, not in a git-backed CMS, and the interface at `/admin/` has been removed: see [ADR-0004](0004-the-comite-edits-in-sanity.md). Everything else in this record stands as written.
+
 Build a **statically generated Astro site**, hosted at **Infomaniak**, with a
 **git-backed French CMS**, and **every money flow delegated to a Swiss payment
 provider**. Nothing that handles money is built in-house.

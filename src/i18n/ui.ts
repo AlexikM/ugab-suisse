@@ -4,10 +4,10 @@
 // approved. Keys follow the brief's own section names, so an editor can find a
 // string by looking at the page it appears on.
 //
-// Armenian is a locale with no copy in it yet. The routes, the switcher and the
-// fallback all exist; the words do not, because the Comité owes them (#9) and
-// inventing Armenian on their behalf would be worse than admitting the gap. Add
-// a key to `armenian` below and it is served immediately — see ./fallback.ts.
+// The site is in French and English, and nothing else: the Armenian locale was
+// taken out on 2026-12-13 (docs/adr/0003-french-and-english-only.md). French is
+// the complete set; an English string that is missing makes its page serve
+// French and say so — see ./fallback.ts.
 //
 // A number of strings are NOT from the approved copy, because the site needs to
 // say something the brief never had to write: the empty events list, the
@@ -30,14 +30,12 @@
 // Both are unverified and both block launch.
 
 /**
- * The three languages of the site, each written the way its own speakers write
- * it. `Հայերեն` is the Armenian endonym — a fact about the language, not copy
- * the Comité has to approve.
+ * The two languages of the site, each written the way its own speakers write
+ * it. See docs/adr/0003-french-and-english-only.md.
  */
 export const languages = {
   fr: 'Français',
   en: 'English',
-  hy: 'Հայերեն',
 } as const;
 
 export const defaultLang = 'fr' as const;
@@ -53,8 +51,30 @@ export type Lang = keyof typeof languages;
 export const formatLocale: Record<Lang, string> = {
   fr: 'fr-CH',
   en: 'en-CH',
-  hy: 'hy-AM',
 };
+
+/**
+ * The clock every event is announced on: Geneva's.
+ *
+ * A date is stored as an instant, and an instant has no hour until somebody
+ * picks a time zone. Left unsaid, the formatter takes the zone of the machine
+ * that builds the site — and the release is built on a server that keeps UTC,
+ * so an evening entered for 18:30 was published as 17:30. Nothing failed: the
+ * page was valid and an hour early.
+ */
+export const eventTimeZone = 'Europe/Zurich';
+
+/**
+ * A date or time formatter for something that happens in Geneva. Every page
+ * that prints when an event is goes through this, so the zone cannot be
+ * forgotten by the next one.
+ */
+export function eventDateFormat(
+  lang: Lang,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat(formatLocale[lang], { ...options, timeZone: eventTimeZone });
+}
 
 /**
  * The plan du site the committee agreed to. Five pages, no more: the header,
@@ -105,7 +125,7 @@ export const legalRoutes = {
  * the header must go on offering exactly the five.
  */
 export const returnRoutes = {
-  /** After a donation — `/don/merci`, `/en/don/merci`, `/hy/don/merci`. */
+  /** After a donation — `/don/merci`, `/en/don/merci`. */
   donation: `${routes.donate}/merci`,
   /** After a booking — `/evenements/merci` and its locales. */
   booking: `${routes.events}/merci`,
@@ -176,6 +196,10 @@ export function localeRoute(path: string, lang: Lang): string {
  * The route a URL path points at, with the deployment base and the language
  * prefix stripped off: `/ugab-suisse/en/a-propos` becomes `/a-propos`. Used to
  * point the language selector at the same page in another language.
+ *
+ * The page for an address that does not exist (src/pages/404.astro) is not a
+ * route and has no counterpart in another language, so it stands for the home
+ * page: its language selector leads home rather than to a second dead end.
  */
 export function routeFromPath(pathname: string, base = ''): string {
   let path = pathname;
@@ -186,7 +210,8 @@ export function routeFromPath(pathname: string, base = ''): string {
       path = path.slice(code.length + 1) || '/';
     }
   }
-  return path.replace(/\/$/, '') || '/';
+  const route = path.replace(/\/$/, '') || '/';
+  return route === '/404' ? '/' : route;
 }
 
 /**
@@ -213,7 +238,7 @@ export type Localised<T> = { fr: T } & Partial<Record<Lang, T>>;
 /**
  * The version of a list or table in one language, or the French one when that
  * language has none. Pages call this rather than indexing by language, so that
- * an Armenian page renders French content instead of nothing.
+ * a list not yet written in English renders in French instead of as nothing.
  */
 export function inLang<T>(record: Localised<T>, lang: Lang): T {
   return record[lang] ?? record[defaultLang];
@@ -497,11 +522,10 @@ export const ui = {
       'La billetterie en ligne sera ouverte dès l’ouverture du compte auprès du prestataire. D’ici là, écrivez-nous pour réserver.',
     'event.booking_external':
       'La réservation et le paiement se font chez le prestataire de billetterie du Comité.',
-    // NOT APPROVED COPY — see the header of this file. PRD 6, comme PRD 5 : aucun
-    // prestataire suisse ne propose de paiement en arménien, et le dire vaut mieux
-    // que de laisser un visiteur arménophone le découvrir au moment de payer.
-    'event.booking_languages':
-      'La réservation se fait en français, en allemand ou en anglais — le prestataire ne propose pas l’arménien.',
+    // NOT APPROVED COPY — see the header of this file. Les langues du
+    // prestataire, pas celles du site : il propose l'allemand, que le site
+    // n'a pas.
+    'event.booking_languages': 'La réservation se fait en français, en allemand ou en anglais.',
     'event.embed_title': 'Réservation en ligne',
     'event.embed_blocked':
       'Si le module de réservation ne s’affiche pas — bloqueur de publicité, réseau d’entreprise —, écrivez-nous : nous réservons votre place à la main.',
@@ -601,7 +625,6 @@ export const ui = {
     'sponsor.package_column': 'Package',
     'sponsor.amount_column': 'Apport',
     'sponsor.benefits_column': 'Contreparties',
-    'sponsor.packages_note': 'Montants indicatifs — à valider par le Comité avant publication.',
     'sponsor.cta': 'Discuter d’un partenariat',
 
     // --- Contact ---
@@ -633,8 +656,7 @@ export const ui = {
     // --- Repli linguistique ---
     // NOT APPROVED COPY — see the header of this file. Shown only on a page a
     // visitor asked for in one language and that exists in another.
-    'fallback.notice':
-      "Cette page n'est pas encore traduite en arménien. Vous lisez la version française.",
+    'fallback.notice': "Cette page n'est pas encore traduite. Vous lisez la version française.",
     'fallback.switch': 'Continuer en français',
     'fallback.label': 'Langue de cette page',
 
@@ -756,8 +778,7 @@ export const ui = {
     'event.booking_external':
       'Booking and payment take place with the Committee’s ticketing provider.',
     // NOT APPROVED COPY — see the header of this file.
-    'event.booking_languages':
-      'Booking is in French, German or English — the provider does not offer Armenian.',
+    'event.booking_languages': 'Booking is in French, German or English.',
     'event.embed_title': 'Online booking',
     'event.embed_blocked':
       'If the booking panel does not appear — an ad blocker, a corporate network — write to us and we will reserve your place by hand.',
@@ -846,8 +867,6 @@ export const ui = {
     'sponsor.package_column': 'Package',
     'sponsor.amount_column': 'Contribution',
     'sponsor.benefits_column': 'What it includes',
-    'sponsor.packages_note':
-      'Indicative amounts — to be confirmed by the Committee before publication.',
     'sponsor.cta': 'Discuss a partnership',
 
     // --- Contact ---
@@ -875,8 +894,7 @@ export const ui = {
 
     // --- Language fallback ---
     // NOT APPROVED COPY — see the header of this file.
-    'fallback.notice':
-      'This page has not been translated into Armenian yet. You are reading the French version.',
+    'fallback.notice': 'This page has not been translated yet. You are reading the French version.',
     'fallback.switch': 'Continue in French',
     'fallback.label': 'Language of this page',
 
@@ -894,24 +912,13 @@ export const ui = {
 export type UiKey = keyof (typeof ui)[typeof defaultLang];
 
 /**
- * Armenian.
+ * The two tables, by language. What `useTranslations` reads.
  *
- * Empty on purpose. The Comité owes the translations (#9), and nobody on this
- * side of the project is in a position to write Armenian on their behalf: an
- * invented translation is worse than an admitted gap, because nobody checks a
- * field that looks filled in.
- *
- * This is the only file a translator has to touch. Paste a key from the French
- * table above with its Armenian text and it is served immediately. When every
- * key a page uses is present, that page stops announcing a fallback and becomes
- * Armenian — no developer, no restructuring. See ./fallback.ts for how a page
- * decides which it is.
+ * English is `Partial` on purpose: a string added in French and not yet in
+ * English is not a type error, it is a page that serves French and says so
+ * until the English arrives. See ./fallback.ts.
  */
-export const armenian: Partial<Record<UiKey, string>> = {};
-
-/** The three tables, by language. What `useTranslations` reads. */
 export const translations: Record<Lang, Partial<Record<UiKey, string>>> = {
   fr: ui.fr,
   en: ui.en,
-  hy: armenian,
 };

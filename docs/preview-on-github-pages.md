@@ -34,7 +34,9 @@ found:
 - **The legal notices name Infomaniak as the host.** On Pages that sentence is
   false. It is [`pre-launch-checklist.md`](pre-launch-checklist.md) C4 and it
   clears itself the day the site is served from Infomaniak.
-- **Nothing typed into the demonstration back-office is saved.** See below.
+- **The announcements are examples.** The preview is built from the Markdown
+  fiches in `src/content/`, not from what the Comité has written in the Studio.
+  See below.
 
 ## The fifteen minutes
 
@@ -64,46 +66,30 @@ Nothing else on that screen. No branch, no folder, no custom domain.
 through the same `ci.yml` a pull request runs, and refuses to publish if the
 build somehow invited indexing.
 
-The run summary prints both addresses when it finishes.
+The run summary prints the address when it finishes.
 
-### 4. Send two addresses to the committee — 3 min
+### 4. Send the address to the committee — 3 min
 
-| | |
-| --- | --- |
-| The site | `https://<account>.github.io/ugab-suisse/` |
-| The back-office | `https://<account>.github.io/ugab-suisse/admin/demo/` |
+`https://<account>.github.io/ugab-suisse/`
 
-## The back-office they are given
+## What it shows, and what it does not
 
-`/admin/demo/` asks for nothing. No account, no token, no GitHub. One click and
-the French editing interface opens, with the committee's own collections,
-labels, hints and field order — because it loads the same `config.yml` the real
-editor does, rather than a copy of it. Only the backend is overridden, in
-JavaScript, on that one page.
+**The preview does not read the Studio.** `preview.yml` sets none of the Sanity
+variables, so the build takes the content it falls back to when nothing is
+configured: the example fiches under `src/content/`, an empty Bureau, and the
+approved copy for every site text. What the Comité has typed in the Studio is on
+the Infomaniak releases, staging and production, which
+[`deploy-pipeline.md`](deploy-pipeline.md) describes.
 
-**Nothing is saved.** It cannot reach the repository at all: Sveltia's
-`test-repo` backend keeps everything in the browser tab. Someone can create a
-fiche, fill it in, upload a photograph and press Save — and find it gone on the
-next visit. The application title says so, and it must be said in the covering
-message too. It is a demonstration of the interface, not a rehearsal of the
-content.
+**There is no editing interface on it.** The Comité edits at
+`https://ugab-suisse.sanity.studio`, which Sanity serves
+([`editorial/sanity.md`](editorial/sanity.md)). The preview used to carry the
+old git-backed editor at `/admin/` and a demonstration of it that saved
+nothing; both were removed on 2026-12-14, and a test fails if anything is
+published at that address again.
 
-`/admin/` — the real one — is published as well and still works, for you, with a
-GitHub token. Do not send that address to the committee.
-
-## What this preview is for, and the question behind it
-
-It answers "what does it look like, and what is it like to use". It cannot
-answer "can our volunteers keep it up to date", because the demonstration
-back-office saves nothing and the real one needs a GitHub account per editor.
-
-That is ADR-0001's open question — *must an editor log in with only an email
-address?* — and the committee cannot answer it in the abstract. Showing them the
-interface is how they answer it. Sveltia has no email login: its backends are
-GitHub, GitLab, Gitea and local, and its own bundle marks Git Gateway
-deprecated and Netlify Identity unsupported. So "yes" means a hosted CMS, which
-`src/lib/content.ts` is already shaped for — one adapter, not a rewrite — and a
-recurring cost the fixed fee does not carry.
+So the preview answers "what does the site look like, and what is it like to
+read". To show the Comité what editing is like, invite them to the Studio.
 
 ## Taking it down
 

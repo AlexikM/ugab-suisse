@@ -4,7 +4,7 @@ import { Image } from 'astro:assets';
 import concertImage from '../../assets/images/concert.jpg';
 import EventCover from '../../components/EventCover.astro';
 import { pageContext } from '../../i18n/fallback';
-import { formatLocale, languagePaths, localeRoute, routes } from '../../i18n/ui';
+import { eventDateFormat, languagePaths, localeRoute, routes } from '../../i18n/ui';
 import { type Lang, withBase } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import { editorial } from '../../lib/content';
@@ -24,7 +24,7 @@ const link = (path: string) => withBase(localeRoute(path, lang));
 const upcoming = await editorial.upcomingEvents();
 const past = await editorial.pastEvents();
 
-const dateFmt = new Intl.DateTimeFormat(formatLocale[served], {
+const dateFmt = eventDateFormat(served, {
   day: 'numeric',
   month: 'long',
   year: 'numeric',

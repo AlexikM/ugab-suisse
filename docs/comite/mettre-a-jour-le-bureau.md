@@ -8,17 +8,21 @@ webmaster.
 
 ## Ajouter un membre
 
-1. Ouvrez `https://[adresse-du-site]/admin/` et connectez-vous.
-2. **Bureau du Comité** → **New Membre du Bureau**.
+1. Ouvrez <https://ugab-suisse.sanity.studio> et connectez-vous, comme pour
+   [publier un événement](publier-un-evenement.md).
+2. **Bureau du Comité**, puis le bouton **Créer** (le crayon, en haut de la
+   liste).
 3. Choisissez la **fonction** dans la liste (Président·e, Vice-Président·e,
    Secrétaire Général·e, Trésorier·ère).
-4. Saisissez le **nom**, téléversez le **portrait**, écrivez la **biographie**
+4. Saisissez le **nom**, envoyez le **portrait**, écrivez la **biographie**
    en français et, si possible, en anglais — trois à cinq lignes suffisent.
-5. Publiez.
+5. Cliquez sur **Publier**, puis écrivez au webmaster : la page « À propos » se
+   met à jour quand il relance la publication du site.
 
 ## Retirer un membre
 
-Ouvrez sa fiche et supprimez-la. La page se réorganise seule.
+Ouvrez sa fiche, puis dans le menu à côté de « Publier » choisissez
+**Supprimer**. La page se réorganise seule à la mise à jour suivante du site.
 
 ## Ce qu'il faut savoir
 

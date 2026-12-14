@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // Deliberately shallow: this proves the harness works — it builds, serves and
-// drives the real site — and nothing more. The trilingual, accessibility and
+// drives the real site — and nothing more. The language, accessibility and
 // donate-button assertions belong to the lanes that own those behaviours, and
 // go in files beside this one.
 

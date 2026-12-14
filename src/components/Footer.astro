@@ -1,15 +1,7 @@
 ---
-import {
-  contactEmail,
-  instagramUrl,
-  languages,
-  legalRoutes,
-  localeRoute,
-  primaryNav,
-  routeFromPath,
-  routes,
-} from '../i18n/ui';
+import { instagramUrl, languages, legalRoutes, localeRoute, primaryNav, routeFromPath, routes } from '../i18n/ui';
 import { type Lang, useTranslations, withBase } from '../i18n/utils';
+import { editorial } from '../lib/content';
 
 interface Props {
   /** The language the chrome is written in. */
@@ -19,6 +11,7 @@ interface Props {
 }
 const { served, requested } = Astro.props;
 const t = useTranslations(served);
+const { publicEmail: contactEmail } = await editorial.siteTexts(served);
 const year = new Date().getFullYear();
 
 const link = (path: string, target: Lang = requested) => withBase(localeRoute(path, target));
@@ -102,9 +95,8 @@ const languageLinks = (Object.keys(languages) as Lang[]).map((code) => ({
     <div class="mx-auto flex max-w-page flex-col gap-4 px-6 py-6 text-xs text-paper-deep xl:flex-row xl:items-center xl:justify-between xl:gap-8">
       <p>© {year} {t('footer.copyright')}</p>
       <!--
-        Linked in the language being read. The Armenian addresses exist and serve
-        the French text with the notice every other page uses, which is a better
-        answer than a link that changes language under the visitor.
+        Linked in the language being read: a link that changes language under
+        the visitor is worse than either language.
       -->
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
         <div class="flex flex-wrap gap-x-6 gap-y-2">
