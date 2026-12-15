@@ -1,6 +1,6 @@
 # ADR-0004 — The Comité edits in Sanity
 
-- **Status:** Accepted by the webmaster on 2026-12-13, after a trial beside the earlier editor. The Comité's own confirmation is not recorded here yet.
+- **Status:** Accepted by the webmaster on 2026-12-13, after a trial beside the earlier editor. What can be edited, and how publishing starts, are superseded by [ADR-0005](0005-the-comite-edits-the-page-texts.md). The Comité's own confirmation is not recorded here yet.
 - **Date:** 2026-12-14
 - **Deciders:** webmaster
 - **Context:** PRD 4 (#4), issue 103; supersedes the editing-interface part of [ADR-0001](0001-static-site-with-rented-payment-services.md)

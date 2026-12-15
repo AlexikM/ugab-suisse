@@ -23,6 +23,7 @@ const link = (path: string) => withBase(localeRoute(path, lang));
 // order is src/lib/content.ts's decision, not this page's.
 const upcoming = await editorial.upcomingEvents();
 const past = await editorial.pastEvents();
+const text = await editorial.pageTexts('events', served);
 
 const dateFmt = eventDateFormat(served, {
   day: 'numeric',
@@ -33,7 +34,7 @@ const dateFmt = eventDateFormat(served, {
 });
 ---
 
-<Layout lang={lang} section="events" title={t('events.title')} description={t('events.intro')}>
+<Layout lang={lang} section="events" title={text.title} description={text.intro}>
   <section class="relative isolate bg-ink text-white overflow-hidden">
     <Image
       src={concertImage}
@@ -47,19 +48,19 @@ const dateFmt = eventDateFormat(served, {
     <div class="relative mx-auto max-w-page px-6 py-section-lg">
       <div class="max-w-3xl">
         <h1 class="font-display text-display-xl mb-8">
-          {t('events.title')}
+          {text.title}
         </h1>
-        <p class="text-lead max-w-2xl text-white">{t('events.intro')}</p>
+        <p class="text-lead max-w-2xl text-white">{text.intro}</p>
       </div>
     </div>
   </section>
 
   <section class="py-section">
     <div class="mx-auto max-w-page px-6">
-      <h2 class="text-display-sm mb-10">{t('events.upcoming_title')}</h2>
+      <h2 class="text-display-sm mb-10">{text.upcomingTitle}</h2>
 
       {upcoming.length === 0 ? (
-        <p class="text-lg text-ink-soft max-w-2xl leading-relaxed">{t('events.empty')}</p>
+        <p class="text-lg text-ink-soft max-w-2xl leading-relaxed">{text.empty}</p>
       ) : (
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
           {upcoming.map((event) => (
@@ -89,8 +90,8 @@ const dateFmt = eventDateFormat(served, {
   {past.length > 0 && (
     <section class="bg-paper-soft py-section">
       <div class="mx-auto max-w-page px-6">
-        <h2 class="text-display-sm mb-3">{t('events.past_title')}</h2>
-        <p class="text-lg text-ink-soft mb-12">{t('events.past_intro')}</p>
+        <h2 class="text-display-sm mb-3">{text.pastTitle}</h2>
+        <p class="text-lg text-ink-soft mb-12">{text.pastIntro}</p>
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
           {past.map((event) => (
             <a href={link(`${routes.events}/${event.id}`)} class="group block">

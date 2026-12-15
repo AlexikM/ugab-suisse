@@ -14,7 +14,7 @@
 import type { DocumentActionComponent } from 'sanity';
 
 /** Where the site is served. Staging and production are the same address today. */
-const SITE_URL = (process.env.SANITY_STUDIO_SITE_URL ?? 'https://ugabsuisse.ch').replace(
+export const SITE_URL = (process.env.SANITY_STUDIO_SITE_URL ?? 'https://ugabsuisse.ch').replace(
   /\/+$/,
   '',
 );

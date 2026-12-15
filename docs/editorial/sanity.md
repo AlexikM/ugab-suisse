@@ -22,13 +22,61 @@ published at that address again.
 | Adding or removing an editor | Invite or remove by email, per person |
 | A draft | A fiche is a draft until « Publier » is pressed |
 | Where the content lives | Sanity's Content Lake, exportable |
-| What can be edited | Events, photographs, the Bureau, and three blocks of the site's own text |
+| What can be edited | Events, photographs, the Bureau, the texts of the five pages, the contact details, key figures and sponsorship amounts |
 
-The Studio has two kinds of fiche, « Événements » and « Bureau du Comité », and
-one fiche, « Textes du site ». No page builder, no navigation, no legal pages:
-the boundary drawn in [README.md](README.md) holds.
+The Studio has two kinds of fiche, « Événements » and « Bureau du Comité », one
+fiche per page under « Textes des pages », and one fiche, « Coordonnées, chiffres et
+montants ». No page builder, no navigation, no legal pages: the boundary drawn in [README.md](README.md) holds.
 
-## « Textes du site »
+## « Textes des pages »
+
+Decided on 2026-12-15 ([ADR-0005](../adr/0005-the-comite-edits-the-page-texts.md)).
+One fiche per page, French beside English, each with a fixed identifier.
+
+**`src/i18n/page-texts.ts` is the only list.** The Studio draws its forms from it and
+the site prints from it. To make another text editable, add an entry there and print
+it on its page with `editorial.pageTexts()`; the form follows at the next
+`npm run deploy` in `studio/`.
+
+- A fiche opens filled in with the approved copy, so changing one word does not mean
+  typing the paragraph again. Nothing is stored until somebody edits.
+- An empty field prints the approved copy **in the language of the page**. This is
+  not the rule of the blocks below, where a missing English value shows the French.
+- The Studio warns when the French has changed and the English has not. It does not
+  stop anybody from publishing.
+
+## Putting the site online
+
+```
+« Publier » on a fiche ──┐
+                         ├─ Sanity webhook ─→ deploy.yml (environment: auto) ─→ the site
+« Mise en ligne » button ┘
+```
+
+- **The button writes the time into one document**, `mise-en-ligne`, and the webhook
+  does the rest. The Studio holds no password: anybody can download it.
+- **`auto`** is production once `PROD_SITE_URL` is set, and staging until then.
+- **Several changes in a row** make one or two releases, not one each: `deploy.yml`
+  queues, and a newer request replaces the one waiting.
+- **What the screen says** is decided in `studio/tools/release.ts`, from Sanity's
+  dates and GitHub's public API. GitHub answers sixty anonymous requests an hour per
+  address; past that the screen says it does not know.
+
+**Setting the webhook up**, once, and again when the token is replaced or the project
+is transferred:
+
+1. On GitHub, create a fine-grained token for this repository alone, with
+   « Actions: read and write » and nothing else.
+2. From the root of the repository:
+
+   ```sh
+   SANITY_PROJECT_ID=<id> SANITY_ADMIN_TOKEN=<token> GITHUB_DISPATCH_TOKEN=<token> \
+     node studio/scripts/connect-publishing.mjs
+   ```
+
+## « Coordonnées, chiffres et montants »
+
+Called « Textes du site » until 2026-12-15.
 
 Decided by the webmaster on 2026-12-13, following the order
 [`editable-text-blocks.md`](editable-text-blocks.md) recommends, in French and
@@ -41,8 +89,8 @@ Studio opens directly and offers no way to create twice, duplicate or delete.
 | Key figures | Home page, under the photograph. Four at most | The approved four |
 | Sponsorship amounts | The « Montant » column on the donation page | The approved amount, tier by tier |
 
-The names of the tiers, their benefits, and every other sentence of the site
-stay in `src/i18n/`. So do the legal pages and the processor register.
+The names of the tiers stay in `src/i18n/`. So do the legal pages and the processor
+register.
 
 **An empty field is never a hole, and never a failed build.** Every field is
 optional in the collection's schema, and `siteTextsFrom()` in
@@ -60,10 +108,10 @@ throughout.
 ```
 Comité → Sanity Studio → Sanity          (editing, signed in)
                            │
-   build ── three queries ─┘             (anonymous, published content only)
+   build ── four queries ──┘             (anonymous, published content only)
      │
      ├─ photographs copied into public/uploads/sanity/
-     └─ three collections (`events`, `bureau`, `textes`), one schema, the pages
+     └─ four collections (`events`, `bureau`, `textes`, `pages`), one schema, the pages
 ```
 
 - **The switch** is one environment variable, read in `src/content.config.ts`:
@@ -139,26 +187,24 @@ which records who holds it today.
 | File | What it holds |
 | --- | --- |
 | `tests/content/sanity.test.ts` | The rules: drafts, empty fields, the presentation text, photographs, the requests made, and that every field in the Studio's forms is read by the site — for the site texts, at every depth and all the way to what a page prints. |
+| `tests/content/page-texts.test.ts` | The same for the texts of the pages, and the reminder about the English. |
+| `tests/content/release.test.ts` | What the « Mise en ligne » screen says, that everything editable starts a release, and that the Studio carries no password. |
 | `tests/content/site-texts.test.ts` | What the site prints for each way of leaving a block empty or half filled: the approved copy, field by field. |
 | `tests/content/sanity-build.test.mjs` | A real build fed by `tests/content/fixtures/fake-sanity.mjs`: pages, formatting, photographs served by the site, drafts kept off production and shown on staging, the site texts on the pages that carry them, and a refused request failing the build. |
 
-Neither needs an account or a network. What they cannot establish is that the
+None needs an account or a network. What they cannot establish is that the
 Studio *works* for an editor: that takes opening it against a real project.
 
 ## What is not done
 
 The decision is taken; these are what it leaves open. None is hidden by a passing test.
 
-- **Publishing does not rebuild the site.** Pressing « Publier » changes Sanity
-  and nothing else until the next build. The missing piece is a Sanity webhook
-  that starts `publish.yml`.
 - **`preview.yml` does not set the variables**, so the GitHub Pages preview
   still builds from `src/content/`. `publish.yml` does: it reads the repository
   variables `UGAB_EDITORIAL_SOURCE` and `SANITY_PROJECT_ID` and the secret
   `SANITY_READ_TOKEN`, and builds from `src/content/` while the first is empty.
 - **The approved copy can now be departed from.** `docs/content/site-copy.md`
-  is the text the Comité signed off, and the key figures and sponsorship amounts
-  in it can be overwritten from the Studio without that file changing. That
+  is the text the Comité signed off, and most of it can be overwritten from the Studio without that file changing. That
   file does not yet say which lines are now the Studio's.
 - **Sanity is in the processor register since 2026-12-14**, as `active` with no
   hostname: the build reads it, a visitor's browser never does. The entry says

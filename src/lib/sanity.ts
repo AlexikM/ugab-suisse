@@ -35,6 +35,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Loader } from 'astro/loaders';
+import { pagesWithTexts, pageTexts } from '../i18n/page-texts';
 
 // ---------------------------------------------------------------------------
 // Settings
@@ -147,6 +148,15 @@ export const SITE_TEXTS_ID = 'textes-du-site';
 export const SITE_TEXTS_QUERY = `*[_type == "siteTexts" && _id in ["${SITE_TEXTS_ID}", "drafts.${SITE_TEXTS_ID}"]]{
   _id, contact, keyFigures, sponsorshipAmounts
 }`;
+
+/**
+ * « Textes des pages »: one fiche per page, asked for by the identifiers in
+ * `src/i18n/page-texts.ts`. Every field comes back; the site prints the ones
+ * that list names.
+ */
+export const PAGE_TEXTS_QUERY = `*[_id in ${JSON.stringify(
+  pagesWithTexts.flatMap((page) => [pageTexts[page].id, `drafts.${pageTexts[page].id}`]),
+)}]`;
 
 // ---------------------------------------------------------------------------
 // Drafts
@@ -381,6 +391,15 @@ export function toSiteTextsEntry({ doc }: Resolved): Entry {
   };
 }
 
+/** One page's texts, filed under the name the site knows the page by. */
+export function toPageTextsEntry({ doc }: Resolved): Entry {
+  return {
+    id: pagesWithTexts.find((page) => pageTexts[page].id === doc._id) ?? doc._id,
+    data: (written(ownFields(doc)) ?? {}) as Record<string, unknown>,
+    html: '',
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Talking to Sanity
 // ---------------------------------------------------------------------------
@@ -448,6 +467,7 @@ const KINDS = {
   event: { query: EVENTS_QUERY, toEntry: toEventEntry, photographs: ['cover', 'gallery'] },
   officer: { query: BUREAU_QUERY, toEntry: toOfficerEntry, photographs: ['portrait'] },
   siteTexts: { query: SITE_TEXTS_QUERY, toEntry: toSiteTextsEntry, photographs: [] },
+  pageTexts: { query: PAGE_TEXTS_QUERY, toEntry: toPageTextsEntry, photographs: [] },
 } as const;
 
 /** `loader: sanityLoader('event')` — see `src/content.config.ts`. */

@@ -12,7 +12,7 @@ published there any more, and a test holds that.
 
 Anything the committee reads is in French, in
 [`../comite/`](../comite/) — [publier un
-événement](../comite/publier-un-evenement.md), [mettre à jour le
+événement](../comite/publier-un-evenement.md), [modifier les textes](../comite/modifier-les-textes.md), [mettre à jour le
 Bureau](../comite/mettre-a-jour-le-bureau.md). These pages are for whoever
 maintains the site.
 
@@ -24,26 +24,28 @@ maintains the site.
 
 ## What is editable, and what is deliberately not
 
-The editing interface is the Studio in `studio/`, whose forms are the three
-files under `studio/schemaTypes/`. It offers two kinds of fiche —
-**Événements** and **Bureau du Comité** — and one fiche of site texts,
-**Textes du site**, and nothing else.
+The editing interface is the Studio in `studio/`, whose forms are under
+`studio/schemaTypes/`. It offers two kinds of fiche — **Événements** and **Bureau
+du Comité** — one fiche of texts per page, **Textes des pages**, and one fiche,
+**Coordonnées, chiffres et montants**. Beside them, **Mise en ligne** is the screen
+that puts the site online.
 
-**Not editable: page structure, navigation, layout, colours, or the site's own
-copy.** This is a decision, not a missing feature. Two reasons:
+**Not editable: page structure, navigation, buttons, layout, colours, or the
+legal pages.** This is a decision, not a missing feature. Two reasons:
 
 1. A page builder is how a well-meaning volunteer breaks the design the night
    before a gala. The committee has no maintenance budget and no designer on
    call; the recovery cost of that afternoon is the whole argument.
 2. Two of the three legal pages are statements the association is answerable
-   for, and the site copy is the text the committee formally approved. Making
-   those editable is a decision about liability, not a configuration change.
+   for. Making those editable is a decision about liability, not a configuration
+   change.
 
-The site's own copy lives in `src/i18n/`. Three blocks of it — the contact
-details, the key figures, the sponsorship amounts — can be overridden from
-« Textes du site », with the approved copy printed wherever a field is left
-empty. Why those three and no others is
-[`editable-text-blocks.md`](editable-text-blocks.md).
+The approved copy lives in `src/i18n/`. The headings and paragraphs of the five
+pages can be overridden from the Studio since 2026-12-15
+([ADR-0005](../adr/0005-the-comite-edits-the-page-texts.md)), with the approved
+copy printed wherever a field is left empty. Which ones is one list,
+`src/i18n/page-texts.ts`. [`editable-text-blocks.md`](editable-text-blocks.md)
+keeps the earlier reasoning for stopping at three blocks.
 
 **This has to be said to the committee out loud.** PRD 4 records it as the real
 risk in the whole workstream: a committee told they are getting "a WordPress

@@ -34,9 +34,11 @@ import { type Lang, useTranslations } from '../i18n/utils';
 interface Props {
   /** The language the page is written in. */
   served: Lang;
+  /** What each suggested amount makes possible, in the order of `suggestedAmounts`. */
+  impacts: readonly string[];
 }
 
-const { served } = Astro.props;
+const { served, impacts } = Astro.props;
 const t = useTranslations(served);
 
 const amounts = inLang(suggestedAmounts, served);
@@ -104,7 +106,7 @@ const card =
           <div class={card}>
             <label for={amountId(index)} class="block cursor-pointer p-5">
               <span class="block font-display text-2xl font-semibold text-ink">{row.amount}</span>
-              <span class="mt-2 block text-sm leading-relaxed text-ink-soft">{row.impact}</span>
+              <span class="mt-2 block text-sm leading-relaxed text-ink-soft">{impacts[index]}</span>
             </label>
 
             {/*

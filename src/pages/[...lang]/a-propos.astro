@@ -3,10 +3,10 @@ import { Image } from 'astro:assets';
 // PLACEHOLDER photography — see docs/content/placeholder-inventory.md (#9).
 import archiveImage from '../../assets/images/archive.jpg';
 import { pageContext } from '../../i18n/fallback';
-import { actionAreas, inLang, languagePaths, values } from '../../i18n/ui';
+import { languagePaths } from '../../i18n/ui';
 import { type Lang, withBase } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
-import { editorial } from '../../lib/content';
+import { editorial, lines, paragraphs } from '../../lib/content';
 
 export const getStaticPaths = languagePaths;
 
@@ -22,9 +22,16 @@ const { served, t } = pageContext(lang, 'about');
 // `isComplete` is false while an office is unfilled or anything is missing, and
 // the note about what is still owed disappears on its own once nothing is.
 const { officers, isComplete } = await editorial.bureau(served);
+const text = await editorial.pageTexts('about', served);
+const actionAreas = [
+  { title: text.action1Title, body: text.action1Body },
+  { title: text.action2Title, body: text.action2Body },
+  { title: text.action3Title, body: text.action3Body },
+  { title: text.action4Title, body: text.action4Body },
+];
 ---
 
-<Layout lang={lang} section="about" title={t('about.title')} description={t('about.intro')}>
+<Layout lang={lang} section="about" title={text.title} description={text.intro}>
   <!-- INTRODUCTION -->
   <section class="relative isolate bg-ink text-white overflow-hidden">
     <Image
@@ -39,9 +46,9 @@ const { officers, isComplete } = await editorial.bureau(served);
     <div class="relative mx-auto max-w-page px-6 py-section-lg">
       <div class="max-w-3xl">
         <h1 class="font-display text-display-xl mb-8">
-          {t('about.title')}
+          {text.title}
         </h1>
-        <p class="text-lead max-w-2xl text-white">{t('about.intro')}</p>
+        <p class="text-lead max-w-2xl text-white">{text.intro}</p>
       </div>
     </div>
   </section>
@@ -50,12 +57,10 @@ const { officers, isComplete } = await editorial.bureau(served);
   <section class="py-section-lg">
     <div class="mx-auto max-w-page px-6 grid lg:grid-cols-12 gap-12 lg:gap-16">
       <div class="lg:col-span-4">
-        <h2 class="text-display-sm">{t('about.history_title')}</h2>
+        <h2 class="text-display-sm">{text.historyTitle}</h2>
       </div>
       <div class="lg:col-span-8 space-y-6 text-lg leading-[1.75] text-ink-soft">
-        <p>{t('about.history_p1')}</p>
-        <p>{t('about.history_p2')}</p>
-        <p>{t('about.history_p3')}</p>
+        {paragraphs(text.history).map((paragraph) => <p>{paragraph}</p>)}
       </div>
     </div>
   </section>
@@ -64,12 +69,12 @@ const { officers, isComplete } = await editorial.bureau(served);
   <section class="bg-paper-soft py-section-lg">
     <div class="mx-auto max-w-page px-6 grid lg:grid-cols-12 gap-12 lg:gap-16">
       <div class="lg:col-span-4">
-        <h2 class="text-display-sm">{t('about.mission_title')}</h2>
+        <h2 class="text-display-sm">{text.missionTitle}</h2>
       </div>
       <div class="lg:col-span-8">
-        <p class="text-lg leading-[1.75] text-ink-soft mb-10">{t('about.mission_body')}</p>
+        <p class="text-lg leading-[1.75] text-ink-soft mb-10">{text.missionBody}</p>
         <ul class="flex flex-wrap gap-x-6 gap-y-3">
-          {inLang(values, served).map((value) => (
+          {lines(text.values).map((value) => (
             <li class="eyebrow border-b border-gold pb-1 text-navy">
               {value}
             </li>
@@ -83,11 +88,10 @@ const { officers, isComplete } = await editorial.bureau(served);
   <section class="py-section-lg">
     <div class="mx-auto max-w-page px-6 grid lg:grid-cols-12 gap-12 lg:gap-16">
       <div class="lg:col-span-4">
-        <h2 class="text-display-sm">{t('about.committee_title')}</h2>
+        <h2 class="text-display-sm">{text.committeeTitle}</h2>
       </div>
       <div class="lg:col-span-8 space-y-6 text-lg leading-[1.75] text-ink-soft">
-        <p>{t('about.committee_p1')}</p>
-        <p>{t('about.committee_p2')}</p>
+        {paragraphs(text.committee).map((paragraph) => <p>{paragraph}</p>)}
       </div>
     </div>
   </section>
@@ -95,9 +99,9 @@ const { officers, isComplete } = await editorial.bureau(served);
   <!-- AXES D'ACTION -->
   <section class="bg-paper-soft py-section-lg">
     <div class="mx-auto max-w-page px-6">
-      <h2 class="text-display-sm mb-12">{t('about.actions_title')}</h2>
+      <h2 class="text-display-sm mb-12">{text.actionsTitle}</h2>
       <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-px bg-line border border-line">
-        {inLang(actionAreas, served).map((area) => (
+        {actionAreas.map((area) => (
           <article class="bg-paper p-8 md:p-10">
             <h3 class="text-2xl mb-4 text-ink">{area.title}</h3>
             <p class="text-sm text-ink-soft leading-relaxed">{area.body}</p>

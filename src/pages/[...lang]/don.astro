@@ -10,7 +10,7 @@ import { pageContext } from '../../i18n/fallback';
 import { bankAccount, languagePaths, localeRoute, routes } from '../../i18n/ui';
 import { type Lang, withBase } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
-import { editorial } from '../../lib/content';
+import { editorial, paragraphs } from '../../lib/content';
 import { formsPreviewed } from '../../lib/preview';
 
 export const getStaticPaths = languagePaths;
@@ -23,9 +23,24 @@ const { served, t } = pageContext(lang, 'donate');
 const link = (path: string) => withBase(localeRoute(path, lang));
 // The approved table, with the amounts the Comité has since set, if any.
 const { sponsorshipTiers } = await editorial.siteTexts(served);
+const text = await editorial.pageTexts('donate', served);
+// Both in the order the approved copy lists them: see src/i18n/page-texts.ts.
+const benefits = [
+  text.bronzeBenefits,
+  text.silverBenefits,
+  text.goldBenefits,
+  text.platinumBenefits,
+];
+const impacts = [
+  text.amount1Impact,
+  text.amount2Impact,
+  text.amount3Impact,
+  text.amount4Impact,
+  text.amount5Impact,
+];
 ---
 
-<Layout lang={lang} section="donate" title={t('nav.donate_page')} description={t('donate.lead')}>
+<Layout lang={lang} section="donate" title={t('nav.donate_page')} description={text.lead}>
   <!-- TITRE & ACCROCHE -->
   <section class="relative isolate bg-ink text-white overflow-hidden">
     <Image
@@ -39,8 +54,8 @@ const { sponsorshipTiers } = await editorial.siteTexts(served);
     <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-navy-deep/70 to-transparent"></div>
     <div class="relative mx-auto max-w-page px-6 py-section-lg">
       <div class="max-w-3xl">
-        <h1 class="font-display text-display-xl mb-8">{t('donate.title')}</h1>
-        <p class="font-display text-lead max-w-2xl text-white italic">{t('donate.lead')}</p>
+        <h1 class="font-display text-display-xl mb-8">{text.title}</h1>
+        <p class="font-display text-lead max-w-2xl text-white italic">{text.lead}</p>
       </div>
     </div>
   </section>
@@ -54,8 +69,7 @@ const { sponsorshipTiers } = await editorial.siteTexts(served);
   -->
   <section class="py-section-lg">
     <div class="mx-auto max-w-3xl px-6 space-y-6 text-lg leading-[1.75] text-ink-soft">
-      <p>{t('donate.impact_p1')}</p>
-      <p>{t('donate.impact_p2')}</p>
+      {paragraphs(text.impact).map((paragraph) => <p>{paragraph}</p>)}
     </div>
   </section>
 
@@ -64,7 +78,7 @@ const { sponsorshipTiers } = await editorial.siteTexts(served);
     <div class="mx-auto max-w-5xl px-6">
       <h2 class="text-display-sm mb-10">{t('donate.give_title')}</h2>
 
-      <DonationChoice served={served} />
+      <DonationChoice served={served} impacts={impacts} />
 
       <p class="mt-8 text-sm text-ink-soft">{t('donate.terms')}</p>
 
@@ -114,9 +128,9 @@ const { sponsorshipTiers } = await editorial.siteTexts(served);
   -->
   <section id="virement" class="py-section">
     <div class="mx-auto max-w-5xl px-6">
-      <h2 class="text-display-sm mb-4">{t('donate.transfer_title')}</h2>
+      <h2 class="text-display-sm mb-4">{text.transferTitle}</h2>
       <p class="mb-10 max-w-2xl text-lg leading-relaxed text-ink-soft">
-        {t('donate.transfer_lead')}
+        {text.transferLead}
       </p>
 
       <SwissQrBill
@@ -144,11 +158,10 @@ const { sponsorshipTiers } = await editorial.siteTexts(served);
   <section id="sponsoring" class="bg-paper-soft py-section-lg">
     <div class="mx-auto max-w-5xl px-6">
       <h2 class="font-display text-display-md mb-10">
-        {t('sponsor.title')}
+        {text.sponsorTitle}
       </h2>
       <div class="space-y-6 text-lg leading-[1.75] text-ink-soft max-w-3xl">
-        <p>{t('sponsor.p1')}</p>
-        <p>{t('sponsor.p2')}</p>
+        {paragraphs(text.sponsorBody).map((paragraph) => <p>{paragraph}</p>)}
       </div>
     </div>
   </section>
@@ -156,7 +169,7 @@ const { sponsorshipTiers } = await editorial.siteTexts(served);
   <!-- PACKAGES DE PARTENARIAT -->
   <section class="bg-ink text-paper py-section">
     <div class="mx-auto max-w-5xl px-6">
-      <h2 class="text-display-sm mb-10">{t('sponsor.packages_title')}</h2>
+      <h2 class="text-display-sm mb-10">{text.packagesTitle}</h2>
 
       <table class="w-full text-left border-collapse">
         <thead>
@@ -167,11 +180,11 @@ const { sponsorshipTiers } = await editorial.siteTexts(served);
           </tr>
         </thead>
         <tbody>
-          {sponsorshipTiers.map((tier) => (
+          {sponsorshipTiers.map((tier, index) => (
             <tr class="border-b border-white/10 align-top">
               <th scope="row" class="py-5 pr-6 text-lg font-display font-medium whitespace-nowrap">{tier.name}</th>
               <td class="py-5 pr-6 whitespace-nowrap text-paper">{tier.amount}</td>
-              <td class="py-5 text-sm leading-relaxed text-paper-deep">{tier.benefits}</td>
+              <td class="py-5 text-sm leading-relaxed text-paper-deep">{benefits[index]}</td>
             </tr>
           ))}
         </tbody>

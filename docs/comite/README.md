@@ -13,6 +13,7 @@ comptes.
 | --- | --- |
 | **[Carte des comptes](carte-des-comptes.md)** | **Maintenant, pour la remplir. Puis après chaque élection.** |
 | [Publier un événement](publier-un-evenement.md) | À chaque événement |
+| [Modifier les textes du site](modifier-les-textes.md) | Quand une phrase du site doit changer |
 | [Tester la billetterie](tester-la-billetterie.md) | Avant chaque grande soirée, une fois l'événement configuré |
 | [Mettre à jour le Bureau](mettre-a-jour-le-bureau.md) | Après une élection |
 | [Exporter les dons](exporter-les-dons.md) | Au bouclement des comptes |
@@ -30,14 +31,14 @@ temps d'entretien. La conséquence pratique : le seul entretien réellement
 obligatoire est de payer les renouvellements.
 
 **Le Comité publie son contenu lui-même** : les événements, leurs photographies,
-et les membres du Bureau. Ces trois choses se font depuis l'interface d'édition,
-sans passer par personne.
+les membres du Bureau et les textes des pages. Tout cela se fait depuis l'interface
+d'édition, sans passer par personne.
 
-**Le reste du texte n'est pas modifiable depuis l'interface**, et il vaut mieux le
-savoir maintenant que le découvrir la veille d'un gala. Les titres des pages, le
-menu, la mise en page, les couleurs et les pages légales vivent dans le site
-lui-même : ce sont les textes que le Comité a formellement approuvés, et deux des
-trois pages légales sont des déclarations dont l'association répond. Pour les
+**Le reste n'est pas modifiable depuis l'interface**, et il vaut mieux le savoir
+maintenant que le découvrir la veille d'un gala. Le menu, les boutons, la mise en
+page, les couleurs et les pages légales vivent dans le site lui-même : ils tiennent
+le site debout, et deux des trois pages légales sont des déclarations dont
+l'association répond. Pour les
 corriger, écrivez au webmaster — c'est une anomalie ou une nouvelle demande selon
 le cas, et [Assistance et garantie](assistance-et-garantie.md) dit lequel.
 

@@ -102,6 +102,30 @@ const siteTexts = () => [
   },
 ];
 
+// Two pages the Comité rewrote in part: the home page in French only, and the
+// history on « À propos » in two paragraphs where there were three. The contact
+// page has never been published, so only a staging build may see it.
+const pageTexts = () => [
+  {
+    _id: 'textes-accueil',
+    _type: 'pageTextsHome',
+    heroTitle: { fr: 'Un titre écrit par le Comité', en: null },
+    missionBody: { fr: '   ', en: null },
+    sponsorTeaser: null,
+  },
+  {
+    _id: 'textes-a-propos',
+    _type: 'pageTextsAbout',
+    history: { fr: 'Premier paragraphe <b>récrit</b>.\n\nSecond paragraphe récrit.', en: null },
+    values: { fr: 'Solidarité\nTransmission', en: 'Solidarity\nHanding down' },
+  },
+  {
+    _id: 'drafts.textes-contact',
+    _type: 'pageTextsContact',
+    title: { fr: 'Un titre encore en préparation', en: null },
+  },
+];
+
 const server = createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const origin = `http://${req.headers.host}`;
@@ -120,11 +144,13 @@ const server = createServer((req, res) => {
       return;
     }
     const query = url.searchParams.get('query') ?? '';
-    const all = query.includes('"siteTexts"')
-      ? siteTexts()
-      : query.includes('"officer"')
-        ? bureau()
-        : events(origin);
+    const all = query.includes('"textes-accueil"')
+      ? pageTexts()
+      : query.includes('"siteTexts"')
+        ? siteTexts()
+        : query.includes('"officer"')
+          ? bureau()
+          : events(origin);
     const result = raw ? all : all.filter((doc) => !doc._id.includes('.'));
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ result }));

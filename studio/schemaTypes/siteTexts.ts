@@ -1,5 +1,5 @@
 /**
- * « Textes du site » — the three blocks of the site's own copy the Comité can
+ * « Coordonnées, chiffres et montants » — the three blocks of the site's own copy the Comité can
  * change without asking anybody.
  *
  * One fiche, not a kind of fiche: `sanity.config.ts` opens the same document
@@ -57,7 +57,7 @@ const amount = (name: string, title: string, approved: string) =>
 
 export const siteTexts = {
   name: 'siteTexts',
-  title: 'Textes du site',
+  title: 'Coordonnées, chiffres et montants',
   type: 'document',
   groups: [
     { name: 'contact', title: 'Coordonnées', default: true },
@@ -143,7 +143,7 @@ export const siteTexts = {
       type: 'object',
       group: 'sponsorship',
       description:
-        'La colonne « Montant » du tableau de la page Don. Le nom de chaque palier et ses contreparties ne se modifient pas ici : ils font partie du texte approuvé.',
+        'La colonne « Montant » du tableau de la page Don. Les contreparties se modifient dans « Textes des pages », « Don et parrainage ».',
       fields: [
         amount('bronze', 'Bronze', "CHF 2'000"),
         amount('silver', 'Argent', "CHF 5'000"),
@@ -152,5 +152,5 @@ export const siteTexts = {
       ],
     },
   ],
-  preview: { prepare: () => ({ title: 'Textes du site' }) },
+  preview: { prepare: () => ({ title: 'Coordonnées, chiffres et montants' }) },
 };

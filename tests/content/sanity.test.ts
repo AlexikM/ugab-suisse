@@ -17,10 +17,13 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { pagesWithTexts, pageTexts } from '../../src/i18n/page-texts';
+import type { PageTextFields } from '../../src/lib/content';
 import {
   BUREAU_QUERY,
   copyPhotographs,
   EVENTS_QUERY,
+  PAGE_TEXTS_QUERY,
   photographReference,
   portableTextToHtml,
   queryDocuments,
@@ -31,6 +34,7 @@ import {
   sanitySettings,
   toEventEntry,
   toOfficerEntry,
+  toPageTextsEntry,
   toSiteTextsEntry,
 } from '../../src/lib/sanity';
 
@@ -425,6 +429,42 @@ describe("the Studio's forms and the site's queries", () => {
    * leaf of the form is filled in, sent through the reader and the site's own
    * fallback rule, and has to come out on a page.
    */
+  it('agree on every field of the page texts', async () => {
+    type Form = { name: string; initialValue: unknown; fields: { name: string }[] };
+    const { pageTextsTypes, pageTextsType } = (await import(
+      /* @vite-ignore */ path.join(studio, 'pageTexts.ts')
+    )) as { pageTextsTypes: Form[]; pageTextsType: (page: string) => string };
+    const { pageTextsFrom } = await import('../../src/lib/content');
+
+    for (const page of pagesWithTexts) {
+      const form = pageTextsTypes.find(({ name }) => name === pageTextsType(page));
+      const names = form?.fields.map(({ name }) => name) ?? [];
+      expect(names.length).toBeGreaterThan(1);
+      expect(PAGE_TEXTS_QUERY).toContain(`"${pageTexts[page].id}"`);
+
+      const { id, data } = toPageTextsEntry({
+        doc: {
+          _id: pageTexts[page].id,
+          ...Object.fromEntries(
+            names.map((name) => [name, { _type: 'object', fr: `${name} fr`, en: `${name} en` }]),
+          ),
+        },
+        draft: false,
+      });
+      expect(id).toBe(page);
+      for (const lang of ['fr', 'en'] as const) {
+        expect(pageTextsFrom(page, data as PageTextFields, lang)).toEqual(
+          Object.fromEntries(names.map((name) => [name, `${name} ${lang}`])),
+        );
+      }
+
+      // What a fiche opens filled in with is what the site prints without one.
+      expect(pageTextsFrom(page, form?.initialValue as PageTextFields, 'fr')).toEqual(
+        pageTextsFrom(page, null, 'fr'),
+      );
+    }
+  });
+
   it('agree on every field of the site texts', async () => {
     type Field = { name: string; type: string; fields?: Field[]; of?: Field[] };
     const { siteTexts } = (await import(/* @vite-ignore */ path.join(studio, 'siteTexts.ts'))) as {
