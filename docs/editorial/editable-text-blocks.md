@@ -11,10 +11,16 @@ It is written so that the answer is a decision rather than an omission. The
 committee will ask — *why can I change an event but not the sentence above it?*
 — and "nobody got to it" is a worse answer than either of the real ones.
 
+> **2026-12-15 — no longer three.** The headings and paragraphs of the five pages
+> are editable too, decided in
+> [ADR-0005](../adr/0005-the-comite-edits-the-page-texts.md). What follows is the
+> reasoning that decision went against, kept because its warnings still hold. The
+> fiche called « Textes du site » below is now « Coordonnées, chiffres et montants ».
+
 > **2026-12-13 — done, for three blocks.** The three blocks this note ranks
 > (contact details, key figures, sponsorship amounts) are editable in the Studio,
 > in French and English, with the fallback described below. See
-> [`sanity.md`](sanity.md) § « Textes du site ».
+> [`sanity.md`](sanity.md) § « Coordonnées, chiffres et montants ».
 
 ## Where the copy lives now
 

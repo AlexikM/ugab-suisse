@@ -101,9 +101,9 @@ modifications seulement* : la version publiée reste en ligne telle quelle
 jusqu'à ce que vous cliquiez de nouveau sur « Publier ».
 
 **La mise à jour du site n'est pas instantanée.** Le site est fait de pages
-figées, reconstruites à partir de ce que vous avez publié. Après « Publier »,
-écrivez au webmaster, qui lance la mise à jour : comptez quelques minutes une
-fois qu'il l'a fait.
+figées, reconstruites à partir de ce que vous avez publié. « Publier » lance la
+mise à jour : comptez quelques minutes. L'écran **Mise en ligne**, tout en haut,
+dit où elle en est, et son bouton la relance.
 
 ## L'affiche et les images Instagram
 

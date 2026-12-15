@@ -16,14 +16,15 @@ const { lang } = Astro.props;
 const { served, t } = pageContext(lang, 'contact');
 const link = (path: string) => withBase(localeRoute(path, lang));
 const { publicEmail: contactEmail } = await editorial.siteTexts(served);
+const text = await editorial.pageTexts('contact', served);
 ---
 
-<Layout lang={lang} section="contact" title={t('nav.contact')} description={t('contact.lead')}>
+<Layout lang={lang} section="contact" title={t('nav.contact')} description={text.lead}>
   <section class="bg-ink text-white">
     <div class="mx-auto max-w-page px-6 py-section-lg">
       <div class="max-w-3xl">
-        <h1 class="font-display text-display-xl mb-8">{t('contact.title')}</h1>
-        <p class="text-lead max-w-2xl text-white">{t('contact.lead')}</p>
+        <h1 class="font-display text-display-xl mb-8">{text.title}</h1>
+        <p class="text-lead max-w-2xl text-white">{text.lead}</p>
       </div>
     </div>
   </section>

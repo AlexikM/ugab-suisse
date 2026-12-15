@@ -84,11 +84,10 @@ a matter of hosting, not of this mechanism: the ordered list is
 [`../deploy-pipeline.md`](../deploy-pipeline.md). The flag is honoured by every
 build either way.
 
-**Neither is immediate.** Pressing « Publier » changes Sanity and nothing else:
-the site is static, and an announcement reaches it at the next release, which
-the webmaster starts. The same goes for a draft reaching staging. This is the
-first line of « What is not done » in [`sanity.md`](sanity.md), and the Comité's
-guide says it in as many words.
+**Neither is immediate.** The site is static: « Publier » starts a release, and
+the change is on the site a few minutes later — see « Putting the site online » in
+[`sanity.md`](sanity.md). Saving a draft starts nothing, so a draft reaches staging
+at the next release; the button on the « Mise en ligne » screen starts one.
 
 ## History and rollback, as they actually work
 
@@ -131,7 +130,6 @@ Reverting an announcement is a content change and publishes like any other.
 
 | | Blocked on |
 | --- | --- |
-| A release that starts when « Publier » is pressed | A Sanity webhook that starts `publish.yml` — see [`sanity.md`](sanity.md) |
-| A link from a draft fiche to its page on staging | The same, and a staging address to point at |
+| A link from a draft fiche to its page on staging | A staging address that outlives the launch |
 | An export of the dataset taken on a schedule | Nobody has set one up |
 | The history and the restore confirmed against the real dataset | The setup walkthrough |

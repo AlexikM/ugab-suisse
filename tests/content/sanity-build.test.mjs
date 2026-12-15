@@ -174,6 +174,35 @@ test("the site's own copy is the Comité's where it wrote, and the approved one 
   );
 });
 
+test("each page prints the Comité's texts where it wrote, and the approved ones where it did not", () => {
+  const site = build();
+  assert.equal(site.status, 0, `the build failed:\n${site.output}`);
+
+  const home = visibleText(readPage(site.outDir, '/'));
+  assert.match(home, /Un titre écrit par le Comité/);
+  assert.doesNotMatch(home, /de sa diaspora depuis 1906/);
+  assert.match(home, /Depuis plus d.un siècle, l.UGAB unit/, 'a blank text stays the approved one');
+
+  const english = visibleText(readPage(site.outDir, '/en/'));
+  assert.doesNotMatch(english, /Un titre écrit par le Comité/, 'no French on an English page');
+
+  const about = readPage(site.outDir, '/a-propos/');
+  assert.match(
+    about,
+    /<p[^>]*>Premier paragraphe &lt;b&gt;récrit&lt;\/b&gt;\.<\/p>\s*<p[^>]*>Second paragraphe récrit\.<\/p>/,
+    'a blank line starts a paragraph, and what is typed is text, never markup',
+  );
+  assert.doesNotMatch(visibleText(about), /Boghos Nubar/);
+  assert.match(visibleText(about), /Transmission/);
+  assert.doesNotMatch(visibleText(about), /Excellence/);
+
+  assert.doesNotMatch(
+    visibleText(readPage(site.outDir, '/contact/')),
+    /encore en préparation/,
+    'a text that was never published must not be on the public site',
+  );
+});
+
 test('a staging build, given a token, shows the Comité its drafts', () => {
   const site = build({ UGAB_SHOW_DRAFTS: '1', SANITY_READ_TOKEN: TOKEN });
   assert.equal(site.status, 0, `the build failed:\n${site.output}`);
@@ -186,6 +215,7 @@ test('a staging build, given a token, shows the Comité its drafts', () => {
     visibleText(readPage(site.outDir, '/evenements/2099-gala-sanity/')),
     /Gala saisi dans Sanity/,
   );
+  assert.match(visibleText(readPage(site.outDir, '/contact/')), /Un titre encore en préparation/);
 });
 
 test('a build that cannot reach its content fails, instead of publishing an empty site', () => {

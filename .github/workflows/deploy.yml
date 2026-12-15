@@ -31,6 +31,10 @@ on:
         options:
           - staging
           - production
+          # Wherever the Comité's site is: production once PROD_SITE_URL is
+          # set, staging until then. It is what the Studio asks for, so that
+          # going public changes nothing in Sanity. See docs/editorial/sanity.md.
+          - auto
         default: staging
 
 permissions:
@@ -79,7 +83,7 @@ jobs:
 
   production:
     name: Production
-    if: "${{ vars.PROD_SITE_URL != '' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.environment == 'production')) }}"
+    if: "${{ vars.PROD_SITE_URL != '' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && (inputs.environment == 'production' || inputs.environment == 'auto'))) }}"
     needs: check
     uses: ./.github/workflows/publish.yml
     with:
@@ -98,7 +102,7 @@ jobs:
 
   staging:
     name: Staging
-    if: "${{ vars.STAGING_SITE_URL != '' && ((github.event_name == 'push' && github.ref == 'refs/heads/staging') || (github.event_name == 'workflow_dispatch' && inputs.environment == 'staging')) }}"
+    if: "${{ vars.STAGING_SITE_URL != '' && ((github.event_name == 'push' && github.ref == 'refs/heads/staging') || (github.event_name == 'workflow_dispatch' && (inputs.environment == 'staging' || (inputs.environment == 'auto' && vars.PROD_SITE_URL == '')))) }}"
     needs: check
     uses: ./.github/workflows/publish.yml
     with:

@@ -38,6 +38,7 @@
 import type { render } from 'astro:content';
 
 import { committee } from '../i18n/legal';
+import { fieldsOf, type PageTextName, type PageWithTexts } from '../i18n/page-texts';
 import {
   type BureauRole,
   bureauRoles,
@@ -142,6 +143,8 @@ export interface EditorialSource {
    * leaves it out, and the site prints the approved copy.
    */
   siteTexts?(): Promise<SiteTextFields | null>;
+  /** The same, for the texts of one page. */
+  pageTexts?(page: PageWithTexts): Promise<PageTextFields | null>;
 }
 
 // ---------------------------------------------------------------------------
@@ -281,6 +284,14 @@ export function paragraphs(text: string | undefined | null): string[] {
     .filter(Boolean);
 }
 
+/** A list typed one item per line, blanks dropped. */
+export function lines(text: string): string[] {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
 /**
  * The first letters of the first two words of a name, standing in for a
  * portrait the Comité has not sent: `Jean Dupont` → `JD`. Two letters at most,
@@ -388,6 +399,33 @@ export function siteTextsFrom(fields: SiteTextFields | null | undefined, lang: L
   };
 }
 
+/** What the Comité wrote on one page's fiche, as far as it wrote anything. */
+export type PageTextFields = Record<string, InBothLanguages | undefined>;
+
+/** Every text of one page, complete, in one language. */
+export type PageTexts<P extends PageWithTexts> = Readonly<Record<PageTextName<P>, string>>;
+
+/**
+ * One page's texts: what the Comité wrote, or what it approved.
+ *
+ * Unlike the blocks above, a text missing in English prints the approved
+ * *English*, not the French one: these are whole paragraphs, and a page half in
+ * each language is what `src/i18n/fallback.ts` exists to prevent. The Studio
+ * warns the editor that the English no longer says the same thing.
+ */
+export function pageTextsFrom<P extends PageWithTexts>(
+  page: P,
+  fields: PageTextFields | null | undefined,
+  lang: Lang,
+): PageTexts<P> {
+  return Object.fromEntries(
+    fieldsOf(page).map(([name, { approved }]) => [
+      name,
+      trimmed(fields?.[name]?.[lang]) ?? approved[lang],
+    ]),
+  ) as PageTexts<P>;
+}
+
 function toEvent(record: EventRecord, now: Date): EditorialEvent {
   const { data } = record;
   // Measured against the end of the event, not its beginning. A weekend
@@ -456,6 +494,8 @@ export interface EditorialContent {
   bureau(lang?: Lang): Promise<Bureau>;
   /** The editable blocks of the site's own copy, complete, in one language. */
   siteTexts(lang?: Lang): Promise<SiteTexts>;
+  /** The texts of one page, complete, in one language. */
+  pageTexts<P extends PageWithTexts>(page: P, lang?: Lang): Promise<PageTexts<P>>;
 }
 
 export function createEditorialContent(source: EditorialSource): EditorialContent {
@@ -513,6 +553,10 @@ export function createEditorialContent(source: EditorialSource): EditorialConten
     async siteTexts(lang = defaultLang) {
       return siteTextsFrom(await source.siteTexts?.(), lang);
     },
+
+    async pageTexts(page, lang = defaultLang) {
+      return pageTextsFrom(page, await source.pageTexts?.(page), lang);
+    },
   };
 }
 
@@ -568,6 +612,15 @@ export const astroCollections: EditorialSource = {
       return (await getCollection('textes'))[0]?.data ?? null;
     })();
     return siteTextsRead;
+  },
+
+  async pageTexts(page) {
+    // Only a hosted editor fills this collection — as for `siteTexts` above.
+    const source = typeof process === 'undefined' ? undefined : process.env.UGAB_EDITORIAL_SOURCE;
+    if (source !== 'sanity') return null;
+
+    const { getCollection } = await import('astro:content');
+    return (await getCollection('pages')).find((entry) => entry.id === page)?.data ?? null;
   },
 };
 

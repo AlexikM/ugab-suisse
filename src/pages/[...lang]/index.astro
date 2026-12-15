@@ -29,6 +29,7 @@ const link = (path: string) => withBase(localeRoute(path, lang));
 const events = await editorial.upcomingEvents({ limit: 3 });
 // The approved figures, or the Comité's own once it has written them.
 const { keyFigures } = await editorial.siteTexts(served);
+const text = await editorial.pageTexts('home', served);
 
 const dateFmt = eventDateFormat(served, {
   day: 'numeric',
@@ -56,10 +57,10 @@ const dateFmt = eventDateFormat(served, {
     <div class="relative mx-auto max-w-page px-6 py-section-lg w-full">
       <div class="max-w-4xl">
         <h1 class="font-display text-display-xl mb-8 text-white">
-          {t('home.hero_title')}
+          {text.heroTitle}
         </h1>
         <p class="text-lead max-w-2xl text-white mb-12">
-          {t('home.hero_lead')}
+          {text.heroLead}
         </p>
         <div class="flex flex-wrap items-stretch gap-0">
           <a href={link(routes.donate)} class="eyebrow inline-flex items-center bg-royal px-8 py-4 text-white transition hover:bg-blue">
@@ -91,9 +92,9 @@ const dateFmt = eventDateFormat(served, {
   <!-- NOTRE MISSION -->
   <section class="bg-paper-soft py-section">
     <div class="mx-auto max-w-4xl px-6">
-      <div class="eyebrow mb-4 text-navy">{t('home.mission_title')}</div>
+      <div class="eyebrow mb-4 text-navy">{text.missionTitle}</div>
       <p class="text-lead text-ink">
-        {t('home.mission_body')}
+        {text.missionBody}
       </p>
       <a href={link(routes.about)} class="eyebrow mt-10 inline-flex items-center border-b border-navy pb-1 text-navy transition hover:text-blue">
         {t('nav.about')} →
@@ -106,7 +107,7 @@ const dateFmt = eventDateFormat(served, {
     <section class="py-section">
       <div class="mx-auto max-w-page px-6">
         <div class="flex items-end justify-between mb-12">
-          <h2 class="text-display-md text-ink">{t('home.events_title')}</h2>
+          <h2 class="text-display-md text-ink">{text.eventsTitle}</h2>
           <a href={link(routes.events)} class="hidden md:inline text-sm text-ink-soft hover:text-blue underline underline-offset-4">
             {t('home.events_all')} →
           </a>
@@ -150,7 +151,7 @@ const dateFmt = eventDateFormat(served, {
 
     <div class="relative mx-auto max-w-4xl px-6 text-center">
       <h2 class="font-display text-display-lg text-white mb-10">
-        {t('home.donate_teaser')}
+        {text.donateTeaser}
       </h2>
       <a href={link(routes.donate)} class="eyebrow inline-flex items-center bg-white px-10 py-5 text-navy-deep transition hover:bg-gold-light hover:text-ink">
         {t('home.cta_donate')} →
@@ -162,7 +163,7 @@ const dateFmt = eventDateFormat(served, {
   <section class="bg-ink text-paper py-section">
     <div class="mx-auto max-w-4xl px-6 text-center">
       <p class="font-display text-display-sm mb-10 italic">
-        {t('home.sponsor_teaser')}
+        {text.sponsorTeaser}
       </p>
       <a href={link(routes.donate)} class="eyebrow inline-flex items-center gap-2 text-gold-light transition hover:text-white">
         {t('home.sponsor_cta')} →

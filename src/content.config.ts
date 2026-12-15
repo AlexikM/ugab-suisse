@@ -268,4 +268,15 @@ const textes = defineCollection({
   }),
 });
 
-export const collections = { events, bureau, textes };
+/**
+ * Textes des pages — one entry per page, one `{ fr, en }` per text. Which texts
+ * exist is `src/i18n/page-texts.ts`; a name that list does not know is carried
+ * and never printed. As with `textes`, nothing typed or left empty here can
+ * stop the site from building.
+ */
+const pages = defineCollection({
+  loader: fromSanity ? sanityLoader('pageTexts') : async () => [],
+  schema: z.record(z.string(), inBothLanguages.catch({})),
+});
+
+export const collections = { events, bureau, textes, pages };

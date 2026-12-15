@@ -16,8 +16,8 @@ webmaster.
    Secrétaire Général·e, Trésorier·ère).
 4. Saisissez le **nom**, envoyez le **portrait**, écrivez la **biographie**
    en français et, si possible, en anglais — trois à cinq lignes suffisent.
-5. Cliquez sur **Publier**, puis écrivez au webmaster : la page « À propos » se
-   met à jour quand il relance la publication du site.
+5. Cliquez sur **Publier** : la page « À propos » se met à jour toute seule, en
+   quelques minutes.
 
 ## Retirer un membre
 
