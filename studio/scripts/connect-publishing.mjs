@@ -48,7 +48,6 @@ async function sanity(url, options = {}) {
 }
 
 const hook = {
-  type: 'document',
   name: NAME,
   description: 'Starts deploy.yml on GitHub. Set up by studio/scripts/connect-publishing.mjs.',
   url: `https://api.github.com/repos/${REPOSITORY}/actions/workflows/deploy.yml/dispatches`,
@@ -73,6 +72,7 @@ const hook = {
 const existing = (await sanity(hooks)).find(({ name }) => name === NAME);
 const saved = existing
   ? await sanity(`${hooks}/${existing.id}`, { method: 'PATCH', body: JSON.stringify(hook) })
-  : await sanity(hooks, { method: 'POST', body: JSON.stringify(hook) });
+  : // The kind of webhook is said once, at birth: an update that repeats it is refused.
+    await sanity(hooks, { method: 'POST', body: JSON.stringify({ type: 'document', ...hook }) });
 
 console.log(`${existing ? 'Updated' : 'Created'} the webhook « ${saved.name} » (${saved.id}).`);
